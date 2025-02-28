@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  name        String?
+  phone       String
+  email       String       @unique
+  password    String
+  customerId  String?
+  accountId   String?
+  role        UserRoleEnum @default(USER)
+  permissions Json[]
+  status      UserStatus   @default(ACTIVATE)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relationships
+  payments Payment[] @relation("Payment")
+
+  @@map("users")
+}
+
+model Otp {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  otp       Int?
+  expiry    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("otps")
+}
+
+model Payment {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  paymentIntentId String?
+  userId          String?  @db.ObjectId
+  amount          Float?
+  orderId         String?
+  user            User?    @relation(fields: [userId], references: [id], name: "Payment")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("payments")
+}
+
+enum UserRoleEnum {
+  USER
+  ADMIN
+  SUPERADMIN
+}
+
+enum UserStatus {
+  ACTIVATE
+  INACTIVATE
+  BLOCKED
+}
