@@ -15,8 +15,8 @@ model User {
   password    String
   customerId  String?
   accountId   String?
+  fcmToken    String?
   role        UserRoleEnum @default(CUSTOMER)
-  permissions Json[]
   status      UserStatus   @default(ACTIVATE)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
