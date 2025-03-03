@@ -1,9 +1,16 @@
 import express from "express";
-import auth from "../../middlewares/auth";
 import { UserControllers } from "./user.controller";
+import { UserRoleEnum } from "@prisma/client";
+import auth from "../../middlewares/auth";
 const router = express.Router();
 
 router.post("/register", UserControllers.registerUser);
+router.get(
+    '/',
+    // auth(UserRoleEnum.SUPERADMIN, UserRoleEnum.ADMIN,),
+    UserControllers.getAllUsers
+  );
+  
 
 
 

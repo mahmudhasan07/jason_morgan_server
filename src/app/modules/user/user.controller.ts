@@ -3,6 +3,7 @@ import { UserServices } from "./user.service";
 import sendResponse from "../../utils/sendResponse";
 import catchAsync from "../../utils/catchAsync";
 import { Request, Response } from "express";
+import pickValidFields from "../../utils/pickValidFields";
 
 const registerUser = catchAsync(async (req: Request, res: Response) => {
   const payload = req.body;
@@ -15,8 +16,21 @@ const registerUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllUsers = catchAsync(async (req: Request, res: Response) => {
+  const options = pickValidFields(req.query, ['limit', 'page', 'email']);
+
+  const result = await UserServices.getAllUsersFromDB(options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: 'Users Retrieve successfully',
+    data: result,
+  });
+});
+
 
 
 export const UserControllers = {
   registerUser,
+  getAllUsers
 };
