@@ -7,19 +7,16 @@ import { stripe } from "../../utils/stripe";
 import { generateToken } from "../../utils/generateToken";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
+import { IPaginationOptions } from '../../interface/pagination.type';
+import { paginationHelper } from '../../../helpars/paginationHelper';
 
-interface UserWithOptionalPassword extends Omit<User, "password"> {
-  password?: string;
-}
+
 
 const registerUserIntoDB = async (payload: any) => {
   const hashedPassword: string = await bcrypt.hash(payload.password, 12);
-
-
   const userData = {
     ...payload,
     password: hashedPassword,
-
   };
 
   const existingUser = await prisma.user.findUnique({
@@ -29,7 +26,7 @@ const registerUserIntoDB = async (payload: any) => {
   });
 
   if (existingUser) {
-    throw new Error("User already exists with this email");
+    throw new ApiError(httpStatus.CONFLICT, "User already exists");
   }
 
   const result = await prisma.$transaction(async (transactionClient: any) => {
@@ -41,7 +38,7 @@ const registerUserIntoDB = async (payload: any) => {
     });
 
     if (!stripeCustomer.id) {
-      throw new Error("Failed to create a Stripe customer");
+      throw new ApiError(httpStatus.EXPECTATION_FAILED,"Failed to create a Stripe customer");
     }
 
     const user = await transactionClient.user.create({
@@ -64,21 +61,119 @@ const registerUserIntoDB = async (payload: any) => {
       id: user.id,
       name: user.name,
       email: user.email,
-      phone: user.phone,
       role: user.role,
       customerId: stripeCustomer.id,
       accessToken: accessToken,
       createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
     };
   });
 
   return result;
 };
 
+const getAllUsersFromDB = async (
+  options: IPaginationOptions & { email?: string }
+) => {
+  const { page, limit, skip } = paginationHelper.calculatePagination(options);
+
+  const emailFilter: any = options.email
+    ? {
+        email: {
+          contains: options.email, // Case-insensitive search
+          mode: 'insensitive',
+        },
+      }
+    : {};
+
+  const [result, total, ] = await prisma.$transaction([
+    prisma.user.findMany({
+      skip,
+      take: limit,
+      where: {
+        role: {
+          not: 'SUPERADMIN',
+        },
+        ...emailFilter,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      select: {
+        id: true,
+        name: true,
+        role: true,
+        email: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+
+      },
+    }),
+    prisma.user.count({
+      where: {
+        role: {
+          not: 'SUPERADMIN',
+        },
+        ...emailFilter,
+      },
+    }),
+  ]);
+
+ 
+
+  return {
+    data: result,
+    meta: {
+      page,
+      limit,
+      total,
+      totalPage: Math.ceil(total / limit),
+    },
+  };
+};
+
+const getMyProfileFromDB = async (id: string) => {
+  const Profile = await prisma.user.findUniqueOrThrow({
+    where: {
+      id: id,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  return Profile;
+};
+
+const getSpecificUserFromDB = async (id: string) => {
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      role: true,
+      email: true,
+      status: true,
+      createdAt: true,
+      accountId: true,
+      customerId: true,
+    },
+  });
+
+  return  user;
+};
+
+
 
 
 export const UserServices = {
   registerUserIntoDB,
-
+  getAllUsersFromDB,
+  getMyProfileFromDB,
+  getSpecificUserFromDB
 };
