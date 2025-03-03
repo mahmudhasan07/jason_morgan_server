@@ -7,9 +7,12 @@ const router = express.Router();
 router.post("/register", UserControllers.registerUser);
 router.get(
     '/',
-    // auth(UserRoleEnum.SUPERADMIN, UserRoleEnum.ADMIN,),
+    auth(UserRoleEnum.SUPERADMIN, UserRoleEnum.ADMIN,),
     UserControllers.getAllUsers
   );
+
+  router.get('/me', auth(), UserControllers.getMyProfile);
+
   
 
 

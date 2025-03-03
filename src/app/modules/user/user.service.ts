@@ -132,9 +132,29 @@ const getAllUsersFromDB = async (
   };
 };
 
+const getMyProfileFromDB = async (id: string) => {
+  const Profile = await prisma.user.findUniqueOrThrow({
+    where: {
+      id: id,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  return Profile;
+};
+
+
 
 
 export const UserServices = {
   registerUserIntoDB,
-  getAllUsersFromDB
+  getAllUsersFromDB,
+  getMyProfileFromDB
 };

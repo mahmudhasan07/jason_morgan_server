@@ -28,9 +28,21 @@ const getAllUsers = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getMyProfile = catchAsync(async (req: Request, res: Response) => {
+  const id = req.user.id;
+  const result = await UserServices.getMyProfileFromDB(id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: 'Profile retrieved successfully',
+    data: result,
+  });
+});
+
 
 
 export const UserControllers = {
   registerUser,
-  getAllUsers
+  getAllUsers,
+  getMyProfile
 };
