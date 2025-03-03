@@ -1,4 +1,5 @@
 import z from "zod";
+import { UserStatus } from "./user.constant";
 const registerUser = z.object({
   body: z.object({
     phone: z.string({
@@ -38,11 +39,17 @@ const updateProfileSchema = z.object({
   }),
 });
 
-
-
+const userStatusSchema = z.object({
+  body: z.object({
+    status: z
+      .enum([...UserStatus] as [string, ...string[]], {
+        message: "Invalid status. Must be one of: " + Object.values(UserStatus).join(", "),
+      })
+  }),
+});
 
 export const UserValidations = {
   registerUser,
   updateProfileSchema,
- 
+  userStatusSchema,
 };

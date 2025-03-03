@@ -1,16 +1,14 @@
-import { User } from '@prisma/client';
-import * as bcrypt from 'bcrypt';
-import prisma from '../../utils/prisma';
+import { User, UserStatus } from "@prisma/client";
+import * as bcrypt from "bcrypt";
+import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
 import httpStatus from "http-status";
 import { stripe } from "../../utils/stripe";
 import { generateToken } from "../../utils/generateToken";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
-import { IPaginationOptions } from '../../interface/pagination.type';
-import { paginationHelper } from '../../../helpars/paginationHelper';
-
-
+import { IPaginationOptions } from "../../interface/pagination.type";
+import { paginationHelper } from "../../../helpars/paginationHelper";
 
 const registerUserIntoDB = async (payload: any) => {
   const hashedPassword: string = await bcrypt.hash(payload.password, 12);
@@ -38,7 +36,10 @@ const registerUserIntoDB = async (payload: any) => {
     });
 
     if (!stripeCustomer.id) {
-      throw new ApiError(httpStatus.EXPECTATION_FAILED,"Failed to create a Stripe customer");
+      throw new ApiError(
+        httpStatus.EXPECTATION_FAILED,
+        "Failed to create a Stripe customer"
+      );
     }
 
     const user = await transactionClient.user.create({
@@ -80,23 +81,23 @@ const getAllUsersFromDB = async (
     ? {
         email: {
           contains: options.email, // Case-insensitive search
-          mode: 'insensitive',
+          mode: "insensitive",
         },
       }
     : {};
 
-  const [result, total, ] = await prisma.$transaction([
+  const [result, total] = await prisma.$transaction([
     prisma.user.findMany({
       skip,
       take: limit,
       where: {
         role: {
-          not: 'SUPERADMIN',
+          not: "SUPERADMIN",
         },
         ...emailFilter,
       },
       orderBy: {
-        createdAt: 'desc',
+        createdAt: "desc",
       },
       select: {
         id: true,
@@ -106,20 +107,17 @@ const getAllUsersFromDB = async (
         status: true,
         createdAt: true,
         updatedAt: true,
-
       },
     }),
     prisma.user.count({
       where: {
         role: {
-          not: 'SUPERADMIN',
+          not: "SUPERADMIN",
         },
         ...emailFilter,
       },
     }),
   ]);
-
- 
 
   return {
     data: result,
@@ -165,15 +163,38 @@ const getSpecificUserFromDB = async (id: string) => {
     },
   });
 
-  return  user;
+  return user;
 };
 
+const updateUserStatusIntoDB = async (id: string, status: UserStatus) => {
+  if (!id) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "User ID is required");
+  }
 
+  // Check if user exists
+  const existingUser = await prisma.user.findUnique({
+    where: { id },
+  });
 
+  if (!existingUser) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  const result = await prisma.user.update({
+    where: {
+      id: id,
+    },
+    data: {
+      status: status,
+    },
+  });
+  return result;
+};
 
 export const UserServices = {
   registerUserIntoDB,
   getAllUsersFromDB,
   getMyProfileFromDB,
-  getSpecificUserFromDB
+  getSpecificUserFromDB,
+  updateUserStatusIntoDB,
 };

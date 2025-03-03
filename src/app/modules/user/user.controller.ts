@@ -50,12 +50,24 @@ const getSpecificUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateUserStatus = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { status } = req.body;
 
+  const result = await UserServices.updateUserStatusIntoDB(id, status);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: 'Status updated successfully',
+    data: result,
+  });
+});
 
 
 export const UserControllers = {
   registerUser,
   getAllUsers,
   getMyProfile,
-  getSpecificUser
+  getSpecificUser,
+  updateUserStatus
 };

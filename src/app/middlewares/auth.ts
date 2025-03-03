@@ -2,12 +2,12 @@ import { NextFunction, Request, Response } from "express";
 import config from "../../config";
 import { JwtPayload, Secret } from "jsonwebtoken";
 import httpStatus from "http-status";
-import { UserStatus } from "@prisma/client";
+import { UserRoleEnum, UserStatus } from "@prisma/client";
 import { jwtHelpers } from "../helpers/jwtHelpers";
 import ApiError from "../errors/ApiError";
 import prisma from "../utils/prisma";
 
-const auth = (...roles: string[]) => {
+const auth = (...roles: UserRoleEnum[]) => {
   return async (
     req: Request & { user?: any },
     res: Response,
