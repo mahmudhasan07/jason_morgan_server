@@ -6,18 +6,13 @@ const router = express.Router();
 
 router.post("/register", UserControllers.registerUser);
 router.get(
-    '/',
-    auth(UserRoleEnum.SUPERADMIN, UserRoleEnum.ADMIN,),
-    UserControllers.getAllUsers
-  );
+  "/",
+  auth(UserRoleEnum.SUPERADMIN, UserRoleEnum.ADMIN),
+  UserControllers.getAllUsers
+);
 
-  router.get('/me', auth(), UserControllers.getMyProfile);
-
-  
-
-
-
-
+router.get("/me", auth(), UserControllers.getMyProfile);
+router.get('/:id', auth(UserRoleEnum.ADMIN, UserRoleEnum.SUPERADMIN), UserControllers.getSpecificUser);
 
 
 export const UserRouters = router;
