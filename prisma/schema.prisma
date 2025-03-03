@@ -13,6 +13,7 @@ model User {
   email       String?       @unique
   password    String?
   customerId  String?
+  image       String?
   accountId   String?
   fcmToken    String?
   role        UserRoleEnum @default(CUSTOMER)
