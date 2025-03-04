@@ -8,6 +8,7 @@ import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
 import sentEmailUtility from "../../utils/sentEmailUtility";
 import jwt from "jsonwebtoken";
+import sendOtpEmail from "./auth.utils";
 
 const loginUserFromDB = async (payload: {
   email: string;
@@ -239,9 +240,47 @@ const changePassword = async (payload: any) => {
   });
 };
 
+const resendOtp = async (email: string) => {
+  // Check if user exists
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  // If user does not exist, throw an error
+  if (!user) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "User not found");
+  }
+
+  // Generate new OTP
+  const newOtp = Math.floor(100000 + Math.random() * 900000); // 6-digit OTP
+  const expiryTime = new Date();
+  expiryTime.setMinutes(expiryTime.getMinutes() + 5); // OTP valid for 5 minutes
+
+  // Delete any existing OTP for this user
+  await prisma.otp.deleteMany({
+    where: { email },
+  });
+
+  // Save new OTP in the database
+  await prisma.otp.create({
+    data: {
+      email,
+      otp: newOtp,
+      expiry: expiryTime,
+    },
+  });
+
+  // Send OTP via email (you can use nodemailer or any other service)
+  await sendOtpEmail(email, newOtp); 
+
+  return { email, message: "OTP resent successfully" };
+};
+
+
 export const AuthServices = {
   loginUserFromDB,
   forgotPassword,
   verifyOtp,
   changePassword,
+  resendOtp,
 };

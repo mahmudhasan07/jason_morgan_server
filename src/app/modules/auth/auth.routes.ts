@@ -29,5 +29,6 @@ router.post(
   AuthControllers.changePassword
 );
 
+router.post('/reSendOtp', AuthControllers.resendOtp);
 
 export const AuthRouters = router;

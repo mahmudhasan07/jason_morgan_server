@@ -50,9 +50,23 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const resendOtp = catchAsync(async (req: Request, res: Response) => {
+  const email = req.body.email;
+
+  const result = await AuthServices.resendOtp(email);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: "OTP resent successfully",
+    data: result,
+  });
+});
+
+
 export const AuthControllers = {
   loginUser,
   forgotPassword,
   verifyOtp,
-  changePassword
+  changePassword,
+  resendOtp
  };
