@@ -275,6 +275,39 @@ const resendOtp = async (email: string) => {
 
   return { email, message: "OTP resent successfully" };
 };
+const resetPassword = async (userId: string, oldPassword: string, newPassword: string) => {
+  console.log("Reset password called", userId, oldPassword, newPassword);
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { password: true },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+  }
+  if (!user.password) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User password not found!");
+  }
+
+  const isMatch = await bcrypt.compare(oldPassword, user.password);
+  if (!isMatch) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Old password is incorrect!");
+  }
+
+  const saltRounds = 12;
+  const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+
+  const result = await prisma.user.update({
+    where: { id: userId },
+    data: { password: hashedPassword, updatedAt: new Date() }, // ✅ Only updating password
+  });
+
+  return result;
+};
+
+
+
 
 
 export const AuthServices = {
@@ -283,4 +316,5 @@ export const AuthServices = {
   verifyOtp,
   changePassword,
   resendOtp,
+  resetPassword
 };
