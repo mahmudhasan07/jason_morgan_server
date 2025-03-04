@@ -7,6 +7,8 @@ import { generateToken, otpToken } from "../../utils/generateToken";
 import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
 import sentEmailUtility from "../../utils/sentEmailUtility";
+import jwt from "jsonwebtoken";
+
 
 const loginUserFromDB = async (payload: {
   email: string;
@@ -183,25 +185,35 @@ const verifyOtp = async (payload: { email: string; otp: number }) => {
 };
 
 const changePassword = async (payload: any) => {
+  console.log(parseInt(config.bcrypt_salt_rounds as any));
+  
+  const decodedToken: any = jwt.verify(
+    payload.token,
+    config.jwt.access_secret as Secret
+  );
+  const email = decodedToken.email;
+  console.log(email);
+
+  if (!email) {
+    throw new Error("Invalid token: email is missing.");
+  }
+
   const userData = await prisma.user.findUniqueOrThrow({
     where: {
-      email: payload.email,
+      email,
       status: "ACTIVATE",
     },
   });
 
-  const hashedPassword: string = await bcrypt.hash(payload.newPassword, 12);
+  const hashedPassword: string = await bcrypt.hash(
+    payload.newPassword,
+    parseInt(config.bcrypt_salt_rounds as any)
+  );
 
   await prisma.user.update({
-    where: {
-      id: userData.id,
-    },
-    data: {
-      password: hashedPassword,
-    },
+    where: { id: userData.id },
+    data: { password: hashedPassword },
   });
-
-  return;
 };
 
 export const AuthServices = {
