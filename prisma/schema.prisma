@@ -25,7 +25,7 @@ model User {
   Booking         Booking[]
   CustomerForm    CustomerForm[]
   Review          Review[]
-  AddService      AddService[]
+  AddService      Service[]
 
   @@map("users")
 }
@@ -35,6 +35,10 @@ model BusinessProfile {
   userId            String              @db.ObjectId
   businessName      String
   businessAddress   String
+  startDay          String
+  endDay            String
+  startTime         String
+  endTime           String
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   userDetails       User                @relation(fields: [userId], references: [id])
@@ -56,34 +60,35 @@ model Otp {
 
 model Booking {
   id             String         @id @default(auto()) @map("_id") @db.ObjectId
-  userId         String         @db.ObjectId
+  userId         String?        @db.ObjectId
   serviceId      String         @db.ObjectId
   bookingDate    DateTime
   bookingTime    String
   status         BookingStatus  @default(PENDING)
   isPaymentDone  Boolean        @default(false)
-  userDetails    User           @relation(fields: [userId], references: [id])
-  serviceDetails AddService     @relation(fields: [serviceId], references: [id])
+  userDetails    User?          @relation(fields: [userId], references: [id])
+  serviceDetails Service        @relation(fields: [serviceId], references: [id])
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   CustomerForm   CustomerForm[]
 }
 
-model AddService {
-  id          String    @id @default(auto()) @map("_id") @db.ObjectId
-  userId      String    @db.ObjectId
-  name        String
-  description String
-  price       Float
-  image       String?
-  status      Boolean   @default(true)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  userDetails User      @relation(fields: [userId], references: [id])
-  Booking     Booking[]
-  Review      Review[]
+model Service {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String?   @db.ObjectId
+  name          String
+  description   String
+  price         Float
+  image         String?
+  discountPrice Float?    @default(0)
+  status        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  userDetails   User?     @relation(fields: [userId], references: [id])
+  Booking       Booking[]
+  Review        Review[]
 
-  @@map("add_services")
+  @@map("services")
 }
 
 model CustomerForm {
@@ -122,15 +127,15 @@ model BusinessAgreement {
 }
 
 model Review {
-  id             String     @id @default(auto()) @map("_id") @db.ObjectId
-  userId         String     @db.ObjectId
-  serviceId      String     @db.ObjectId
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String   @db.ObjectId
+  serviceId      String   @db.ObjectId
   rating         Int
   review         String
-  userDetails    User       @relation(fields: [userId], references: [id])
-  serviceDetails AddService @relation(fields: [serviceId], references: [id])
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  userDetails    User     @relation(fields: [userId], references: [id])
+  serviceDetails Service  @relation(fields: [serviceId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@map("reviews")
 }
