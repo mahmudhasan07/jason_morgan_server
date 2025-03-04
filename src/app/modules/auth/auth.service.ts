@@ -3,7 +3,7 @@ import httpStatus from "http-status";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
 import AppError from "../../errors/ApiError";
-import { generateToken } from "../../utils/generateToken";
+import { generateToken, otpToken } from "../../utils/generateToken";
 import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
 import sentEmailUtility from "../../utils/sentEmailUtility";
@@ -149,18 +149,37 @@ const verifyOtp = async (payload: { email: string; otp: number }) => {
     },
   });
 
-  if (otpData?.otp !== payload.otp) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
-  }
-
-  // Remove the OTP after successful verification
-  await prisma.otp.delete({
-    where: {
-      id: otpData.id,
-    },
+  const storedOtp = await prisma.otp.findUnique({
+    where: { email: payload.email }
   });
 
-  return;
+  if (!otpData || otpData.otp !== payload.otp) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
+  }
+  // Check if the OTP is expired
+  if (new Date() > (storedOtp?.expiry! ?? null)) {
+    throw new ApiError(
+      httpStatus.EXPECTATION_FAILED,
+      "OTP has expired. Please request a new one."
+    );
+  }
+
+  const otp = Number(payload.otp);
+  const token = otpToken(
+    {
+      email: payload.email,
+      otp
+    },
+    config.jwt.access_secret as Secret,
+    config.jwt.access_expires_in as string
+  );
+
+  if (storedOtp && storedOtp.otp === payload.otp && storedOtp.email === payload.email) {
+    await prisma.otp.delete({
+      where: { email: payload.email },
+    });
+  }
+  return { email: payload.email, token: token };
 };
 
 const changePassword = async (payload: any) => {
