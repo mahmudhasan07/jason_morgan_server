@@ -9,18 +9,40 @@ import ApiError from "../../errors/ApiError";
 import sentEmailUtility from "../../utils/sentEmailUtility";
 import jwt from "jsonwebtoken";
 
-
 const loginUserFromDB = async (payload: {
   email: string;
   password: string;
 }) => {
   // Find the user by email
-  const userData = await prisma.user.findUniqueOrThrow({
+  const userData = await prisma.user.findUnique({
     where: {
       email: payload.email,
     },
   });
 
+  // Check if the user Exists
+  if (!userData) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  // Check if the user is Blocked
+  if (userData.status === "BLOCKED") {
+    throw new AppError(httpStatus.FORBIDDEN, "Your account is blocked");
+  }
+
+  // Check if the user is deleted
+  if (userData.isDeleted === true) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "This user is deleted!");
+  }
+
+  // Generate a one-time password (OTP) and send it to the user's email
+  const otp = Math.floor(100000 + Math.random() * 900000);
+  await prisma.otp.upsert({
+    where: { email: payload.email },
+    update: { otp },
+    create: { email: payload.email, otp },
+  });
+  
   // Check if the password is correct
   const isCorrectPassword = await bcrypt.compare(
     payload.password,
@@ -152,7 +174,7 @@ const verifyOtp = async (payload: { email: string; otp: number }) => {
   });
 
   const storedOtp = await prisma.otp.findUnique({
-    where: { email: payload.email }
+    where: { email: payload.email },
   });
 
   if (!otpData || otpData.otp !== payload.otp) {
@@ -166,41 +188,42 @@ const verifyOtp = async (payload: { email: string; otp: number }) => {
     );
   }
 
-  const otp = Number(payload.otp);
   const token = otpToken(
     {
-      email: payload.email,
-      otp
+      userId: userData.id,
     },
     config.jwt.access_secret as Secret,
     config.jwt.access_expires_in as string
   );
 
-  if (storedOtp && storedOtp.otp === payload.otp && storedOtp.email === payload.email) {
+  if (
+    storedOtp &&
+    storedOtp.otp === payload.otp &&
+    storedOtp.email === payload.email
+  ) {
     await prisma.otp.delete({
       where: { email: payload.email },
     });
   }
-  return { email: payload.email, token: token };
+  return { token };
 };
 
 const changePassword = async (payload: any) => {
   console.log(parseInt(config.bcrypt_salt_rounds as any));
-  
+
   const decodedToken: any = jwt.verify(
     payload.token,
     config.jwt.access_secret as Secret
   );
-  const email = decodedToken.email;
-  console.log(email);
+  const userId = decodedToken.userId;
 
-  if (!email) {
-    throw new Error("Invalid token: email is missing.");
+  if (!userId) {
+    throw new Error("Invalid token: userId is missing.");
   }
 
   const userData = await prisma.user.findUniqueOrThrow({
     where: {
-      email,
+      id: userId,
       status: "ACTIVATE",
     },
   });

@@ -13,8 +13,21 @@ export const generateToken = (
 };
 
 
+// export const otpToken = (
+//   payload: { userId: string;},
+//   secret: Secret,
+//   expiresIn: string
+// ) => {
+//   const token = jwt.sign(payload, secret, {
+//     algorithm: "HS256",
+//     expiresIn: expiresIn,
+//   });
+//   return token;
+// };
+
+
 export const otpToken = (
-  payload: { email: string; otp: number },
+  payload: { userId: string },
   secret: Secret,
   expiresIn: string
 ) => {
