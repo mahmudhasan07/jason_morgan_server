@@ -13,6 +13,7 @@ model User {
   email       String?       @unique
   password    String?
   customerId  String?
+  image       String?
   accountId   String?
   fcmToken    String?
   role        UserRoleEnum @default(CUSTOMER)
@@ -28,7 +29,7 @@ model User {
 
 model Otp {
   id        String    @id @default(auto()) @map("_id") @db.ObjectId
-  email     String
+  email     String    @unique
   otp       Int?
   expiry    DateTime?
   createdAt DateTime  @default(now())

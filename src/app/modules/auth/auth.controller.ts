@@ -39,6 +39,18 @@ const verifyOtp = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const resendOtp = catchAsync(async (req: Request, res: Response) => {
+  const email = req.body.email;
+
+  const result = await AuthServices.resendOtp(email);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: "OTP resent successfully",
+    data: result,
+  });
+});
+
 const changePassword = catchAsync(async (req: Request, res: Response) => {
   const payload = req.body;
   const result = await AuthServices.changePassword(payload);
@@ -50,9 +62,28 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const resetPassword = catchAsync(async (req, res) => {
+  const userId = req.user.id
+  console.log('reset password controller hit... userId: ', userId);
+  
+    const {oldPassword ,newPassword} = req.body
+    
+    const result = await AuthServices.resetPassword(userId, oldPassword, newPassword );  
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      message: 'password reset successfully',
+      data: result,
+    });
+  });
+
+
+
+
 export const AuthControllers = {
   loginUser,
   forgotPassword,
   verifyOtp,
-  changePassword
+  changePassword,
+  resendOtp,
+  resetPassword
  };

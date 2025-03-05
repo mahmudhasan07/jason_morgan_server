@@ -4,6 +4,7 @@ import sendResponse from "../../utils/sendResponse";
 import catchAsync from "../../utils/catchAsync";
 import { Request, Response } from "express";
 import pickValidFields from "../../utils/pickValidFields";
+import { homedir } from "os";
 
 const registerUser = catchAsync(async (req: Request, res: Response) => {
   const payload = req.body;
@@ -50,12 +51,40 @@ const getSpecificUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateMyProfile = catchAsync(async (req: Request, res: Response) => {
+  const id = req.user.id;
+  const payload = req.body.bodyData;
+  const file = req.file as any;
+  const result = await UserServices.updateMyProfileIntoDB(id, payload, file, req.protocol, req.header("host"));
+homedir
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: 'User profile updated successfully',
+    data: result,
+  });
+});
 
+
+const updateUserStatus = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  const result = await UserServices.updateUserStatusIntoDB(id, status);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: 'Status updated successfully',
+    data: result,
+  });
+});
 
 
 export const UserControllers = {
   registerUser,
   getAllUsers,
   getMyProfile,
-  getSpecificUser
+  getSpecificUser,
+  updateUserStatus,
+  updateMyProfile,
+
 };

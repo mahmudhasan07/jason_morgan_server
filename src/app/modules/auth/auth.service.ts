@@ -3,22 +3,47 @@ import httpStatus from "http-status";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
 import AppError from "../../errors/ApiError";
-import { generateToken } from "../../utils/generateToken";
+import { generateToken, otpToken } from "../../utils/generateToken";
 import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
 import sentEmailUtility from "../../utils/sentEmailUtility";
+import jwt from "jsonwebtoken";
+import sendOtpEmail from "./auth.utils";
 
 const loginUserFromDB = async (payload: {
   email: string;
   password: string;
 }) => {
   // Find the user by email
-  const userData = await prisma.user.findUniqueOrThrow({
+  const userData = await prisma.user.findUnique({
     where: {
       email: payload.email,
     },
   });
 
+  // Check if the user Exists
+  if (!userData) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  // Check if the user is Blocked
+  if (userData.status === "BLOCKED") {
+    throw new AppError(httpStatus.FORBIDDEN, "Your account is blocked");
+  }
+
+  // Check if the user is deleted
+  if (userData.isDeleted === true) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "This user is deleted!");
+  }
+
+  // Generate a one-time password (OTP) and send it to the user's email
+  const otp = Math.floor(100000 + Math.random() * 900000);
+  await prisma.otp.upsert({
+    where: { email: payload.email },
+    update: { otp },
+    create: { email: payload.email, otp },
+  });
+  
   // Check if the password is correct
   const isCorrectPassword = await bcrypt.compare(
     payload.password,
@@ -149,45 +174,147 @@ const verifyOtp = async (payload: { email: string; otp: number }) => {
     },
   });
 
-  if (otpData?.otp !== payload.otp) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
-  }
-
-  // Remove the OTP after successful verification
-  await prisma.otp.delete({
-    where: {
-      id: otpData.id,
-    },
+  const storedOtp = await prisma.otp.findUnique({
+    where: { email: payload.email },
   });
 
-  return;
+  if (!otpData || otpData.otp !== payload.otp) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP");
+  }
+  // Check if the OTP is expired
+  if (new Date() > (storedOtp?.expiry! ?? null)) {
+    throw new ApiError(
+      httpStatus.EXPECTATION_FAILED,
+      "OTP has expired. Please request a new one."
+    );
+  }
+
+  const token = otpToken(
+    {
+      userId: userData.id,
+    },
+    config.jwt.access_secret as Secret,
+    config.jwt.access_expires_in as string
+  );
+
+  if (
+    storedOtp &&
+    storedOtp.otp === payload.otp &&
+    storedOtp.email === payload.email
+  ) {
+    await prisma.otp.delete({
+      where: { email: payload.email },
+    });
+  }
+  return { token };
 };
 
 const changePassword = async (payload: any) => {
+  console.log(parseInt(config.bcrypt_salt_rounds as any));
+
+  const decodedToken: any = jwt.verify(
+    payload.token,
+    config.jwt.access_secret as Secret
+  );
+  const userId = decodedToken.userId;
+
+  if (!userId) {
+    throw new Error("Invalid token: userId is missing.");
+  }
+
   const userData = await prisma.user.findUniqueOrThrow({
     where: {
-      email: payload.email,
+      id: userId,
       status: "ACTIVATE",
     },
   });
 
-  const hashedPassword: string = await bcrypt.hash(payload.newPassword, 12);
+  const hashedPassword: string = await bcrypt.hash(
+    payload.newPassword,
+    parseInt(config.bcrypt_salt_rounds as any)
+  );
 
   await prisma.user.update({
-    where: {
-      id: userData.id,
-    },
+    where: { id: userData.id },
+    data: { password: hashedPassword },
+  });
+};
+
+const resendOtp = async (email: string) => {
+  // Check if user exists
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  // If user does not exist, throw an error
+  if (!user) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "User not found");
+  }
+
+  // Generate new OTP
+  const newOtp = Math.floor(100000 + Math.random() * 900000); // 6-digit OTP
+  const expiryTime = new Date();
+  expiryTime.setMinutes(expiryTime.getMinutes() + 5); // OTP valid for 5 minutes
+
+  // Delete any existing OTP for this user
+  await prisma.otp.deleteMany({
+    where: { email },
+  });
+
+  // Save new OTP in the database
+  await prisma.otp.create({
     data: {
-      password: hashedPassword,
+      email,
+      otp: newOtp,
+      expiry: expiryTime,
     },
   });
 
-  return;
+  // Send OTP via email (you can use nodemailer or any other service)
+  await sendOtpEmail(email, newOtp); 
+
+  return { email, message: "OTP resent successfully" };
 };
+const resetPassword = async (userId: string, oldPassword: string, newPassword: string) => {
+  console.log("Reset password called", userId, oldPassword, newPassword);
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { password: true },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found!");
+  }
+  if (!user.password) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User password not found!");
+  }
+
+  const isMatch = await bcrypt.compare(oldPassword, user.password);
+  if (!isMatch) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Old password is incorrect!");
+  }
+
+  const saltRounds = 12;
+  const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+
+  const result = await prisma.user.update({
+    where: { id: userId },
+    data: { password: hashedPassword, updatedAt: new Date() }, // ✅ Only updating password
+  });
+
+  return result;
+};
+
+
+
+
 
 export const AuthServices = {
   loginUserFromDB,
   forgotPassword,
   verifyOtp,
   changePassword,
+  resendOtp,
+  resetPassword
 };
