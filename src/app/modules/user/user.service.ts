@@ -11,7 +11,7 @@ import { IPaginationOptions } from "../../interface/pagination.type";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import fs from "fs";
 import path from "path";
-import { searchFilter } from "./../../utils/searchFilter";
+
 
 const registerUserIntoDB = async (payload: any) => {
   const hashedPassword: string = await bcrypt.hash(payload.password, 12);
