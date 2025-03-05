@@ -13,6 +13,7 @@ import sendOtpEmail from "./auth.utils";
 const loginUserFromDB = async (payload: {
   email: string;
   password: string;
+  fcmToken?: string;
 }) => {
   // Find the user by email
   const userData = await prisma.user.findUnique({
@@ -56,6 +57,13 @@ const loginUserFromDB = async (payload: {
 
   if (!isCorrectPassword) {
     throw new AppError(httpStatus.BAD_REQUEST, "Password incorrect");
+  }
+
+  if (payload.fcmToken) {
+    await prisma.user.update({
+      where: { id: userData.id },
+      data: { fcmToken: payload.fcmToken },
+    });
   }
   // Generate an access token
   const accessToken = generateToken(
