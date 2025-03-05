@@ -70,6 +70,8 @@ const loginUserFromDB = async (payload: {
     name: userData.name,
     email: userData.email,
     role: userData.role,
+    image: userData.image,
+    status: userData.status,
     accessToken: accessToken,
   };
 };

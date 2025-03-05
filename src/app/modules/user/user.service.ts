@@ -11,6 +11,7 @@ import { IPaginationOptions } from "../../interface/pagination.type";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import fs from "fs";
 import path from "path";
+import { searchFilter } from "./../../utils/searchFilter";
 
 const registerUserIntoDB = async (payload: any) => {
   const hashedPassword: string = await bcrypt.hash(payload.password, 12);
@@ -76,14 +77,14 @@ const registerUserIntoDB = async (payload: any) => {
 };
 
 const getAllUsersFromDB = async (
-  options: IPaginationOptions & { email?: string }
+  options: IPaginationOptions & { search?: string }
 ) => {
   const { page, limit, skip } = paginationHelper.calculatePagination(options);
 
-  const emailFilter: any = options.email
+  const searchFilter: any = options?.search
     ? {
-        email: {
-          contains: options.email, // Case-insensitive search
+        name: {
+          contains: options.search, // Case-insensitive search
           mode: "insensitive",
         },
       }
@@ -97,7 +98,7 @@ const getAllUsersFromDB = async (
         role: {
           not: "SUPERADMIN",
         },
-        ...emailFilter,
+        ...searchFilter,
       },
       orderBy: {
         createdAt: "desc",
@@ -118,19 +119,19 @@ const getAllUsersFromDB = async (
         role: {
           not: "SUPERADMIN",
         },
-        ...emailFilter,
+        ...searchFilter,
       },
     }),
   ]);
 
   return {
-    data: result,
     meta: {
       page,
       limit,
       total,
       totalPage: Math.ceil(total / limit),
     },
+    data: result,
   };
 };
 
@@ -143,6 +144,7 @@ const getMyProfileFromDB = async (id: string) => {
       id: true,
       name: true,
       email: true,
+      image: true,
       role: true,
       createdAt: true,
       updatedAt: true,
@@ -160,6 +162,7 @@ const getSpecificUserFromDB = async (id: string) => {
       name: true,
       role: true,
       email: true,
+      image: true,
       status: true,
       createdAt: true,
       accountId: true,
