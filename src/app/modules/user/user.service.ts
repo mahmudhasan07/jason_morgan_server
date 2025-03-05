@@ -8,7 +8,7 @@ import { generateToken } from "../../utils/generateToken";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
 import { IPaginationOptions } from "../../interface/pagination.type";
-import { paginationHelper } from "../../../helpars/paginationHelper";
+import { paginationHelper } from "../../../helpers/paginationHelper";
 import fs from "fs";
 import path from "path";
 
@@ -21,7 +21,7 @@ const registerUserIntoDB = async (payload: any) => {
 
   const existingUser = await prisma.user.findUnique({
     where: {
-      email: payload.email,
+      email: payload.email.trim(),
     },
   });
 
@@ -32,7 +32,7 @@ const registerUserIntoDB = async (payload: any) => {
   const result = await prisma.$transaction(async (transactionClient: any) => {
     // Create a Stripe customer
     const stripeCustomer = await stripe.customers.create({
-      email: payload.email,
+      email: payload.email.trim(),
       name: payload.fullName || undefined,
       phone: payload.phone || undefined,
     });
@@ -47,6 +47,7 @@ const registerUserIntoDB = async (payload: any) => {
     const user = await transactionClient.user.create({
       data: {
         ...userData,
+        email: payload.email.trim(),
         customerId: stripeCustomer.id,
       },
     });

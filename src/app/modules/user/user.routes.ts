@@ -5,7 +5,7 @@ import auth from "../../middlewares/auth";
 import validateRequest from "../../middlewares/validateRequest";
 import { UserValidations } from "./user.validation";
 import { fileUploader } from "../../helpers/fileUploader";
-import parseBodyData from "../../../helpars/parseBodyData";
+import parseBodyData from "../../../helpers/parseBodyData";
 const router = express.Router();
 
 router.post("/register", UserControllers.registerUser);
