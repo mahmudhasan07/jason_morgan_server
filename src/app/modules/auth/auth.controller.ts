@@ -64,7 +64,6 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
 
 const resetPassword = catchAsync(async (req, res) => {
   const userId = req.user.id
-  console.log('reset password controller hit... userId: ', userId);
   
     const {oldPassword ,newPassword} = req.body
     

@@ -152,7 +152,7 @@ const getMyProfileFromDB = async (id: string) => {
 };
 
 const getSpecificUserFromDB = async (id: string) => {
-  const user = await prisma.user.findUniqueOrThrow({
+  const user = await prisma.user.findUnique({
     where: { id },
     select: {
       id: true,
@@ -165,6 +165,11 @@ const getSpecificUserFromDB = async (id: string) => {
       customerId: true,
     },
   });
+
+  // If the user is not found, throw an error
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
 
   return user;
 };
