@@ -18,7 +18,12 @@ const registerUser = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllUsers = catchAsync(async (req: Request, res: Response) => {
-  const options = pickValidFields(req.query, ['limit', 'page', 'email']);
+  const options = pickValidFields(req.query, [
+    "limit",
+    "page",
+    "skip",
+    "search",
+  ]);
 
   const result = await UserServices.getAllUsersFromDB(options);
 

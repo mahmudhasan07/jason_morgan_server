@@ -1,4 +1,4 @@
-import { User, UserStatus } from "@prisma/client";
+import { UserStatus } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
@@ -8,7 +8,7 @@ import { generateToken } from "../../utils/generateToken";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
 import { IPaginationOptions } from "../../interface/pagination.type";
-import { paginationHelper } from "../../../helpars/paginationHelper";
+import { paginationHelper } from "../../../helpers/paginationHelper";
 import fs from "fs";
 import path from "path";
 
@@ -21,7 +21,7 @@ const registerUserIntoDB = async (payload: any) => {
 
   const existingUser = await prisma.user.findUnique({
     where: {
-      email: payload.email,
+      email: payload.email.trim(),
     },
   });
 
@@ -32,7 +32,7 @@ const registerUserIntoDB = async (payload: any) => {
   const result = await prisma.$transaction(async (transactionClient: any) => {
     // Create a Stripe customer
     const stripeCustomer = await stripe.customers.create({
-      email: payload.email,
+      email: payload.email.trim(),
       name: payload.fullName || undefined,
       phone: payload.phone || undefined,
     });
@@ -47,6 +47,7 @@ const registerUserIntoDB = async (payload: any) => {
     const user = await transactionClient.user.create({
       data: {
         ...userData,
+        email: payload.email.trim(),
         customerId: stripeCustomer.id,
       },
     });
@@ -75,14 +76,14 @@ const registerUserIntoDB = async (payload: any) => {
 };
 
 const getAllUsersFromDB = async (
-  options: IPaginationOptions & { email?: string }
+  options: IPaginationOptions & { search?: string }
 ) => {
   const { page, limit, skip } = paginationHelper.calculatePagination(options);
 
-  const emailFilter: any = options.email
+  const searchFilter: any = options?.search
     ? {
-        email: {
-          contains: options.email, // Case-insensitive search
+        name: {
+          contains: options.search, // Case-insensitive search
           mode: "insensitive",
         },
       }
@@ -96,7 +97,7 @@ const getAllUsersFromDB = async (
         role: {
           not: "SUPERADMIN",
         },
-        ...emailFilter,
+        ...searchFilter,
       },
       orderBy: {
         createdAt: "desc",
@@ -117,19 +118,19 @@ const getAllUsersFromDB = async (
         role: {
           not: "SUPERADMIN",
         },
-        ...emailFilter,
+        ...searchFilter,
       },
     }),
   ]);
 
   return {
-    data: result,
     meta: {
       page,
       limit,
       total,
       totalPage: Math.ceil(total / limit),
     },
+    data: result,
   };
 };
 
@@ -142,6 +143,7 @@ const getMyProfileFromDB = async (id: string) => {
       id: true,
       name: true,
       email: true,
+      image: true,
       role: true,
       createdAt: true,
       updatedAt: true,
@@ -159,6 +161,7 @@ const getSpecificUserFromDB = async (id: string) => {
       name: true,
       role: true,
       email: true,
+      image: true,
       status: true,
       createdAt: true,
       accountId: true,
