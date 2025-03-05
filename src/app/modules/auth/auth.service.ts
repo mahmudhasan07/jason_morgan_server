@@ -17,7 +17,7 @@ const loginUserFromDB = async (payload: {
   // Find the user by email
   const userData = await prisma.user.findUnique({
     where: {
-      email: payload.email,
+      email: payload.email.trim(),
     },
   });
 
@@ -29,6 +29,10 @@ const loginUserFromDB = async (payload: {
   // Check if the user is Blocked
   if (userData.status === "BLOCKED") {
     throw new AppError(httpStatus.FORBIDDEN, "Your account is blocked");
+  }
+
+  if (userData.status === "INACTIVATE") {
+    throw new AppError(httpStatus.FORBIDDEN, "Your account is inactive");
   }
 
   // Check if the user is deleted
@@ -43,7 +47,7 @@ const loginUserFromDB = async (payload: {
     update: { otp },
     create: { email: payload.email, otp },
   });
-  
+
   // Check if the password is correct
   const isCorrectPassword = await bcrypt.compare(
     payload.password,
@@ -273,9 +277,9 @@ const resendOtp = async (email: string) => {
   });
 
   // Send OTP via email (you can use nodemailer or any other service)
-  await sendOtpEmail(email, newOtp); 
+  await sendOtpEmail(email, newOtp);
 
-  return { email, message: "OTP resent successfully" };
+  return;
 };
 const resetPassword = async (userId: string, oldPassword: string, newPassword: string) => {
   console.log("Reset password called", userId, oldPassword, newPassword);

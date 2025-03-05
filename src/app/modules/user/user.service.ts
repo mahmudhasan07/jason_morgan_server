@@ -1,4 +1,4 @@
-import { User, UserStatus } from "@prisma/client";
+import { UserStatus } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
@@ -11,7 +11,6 @@ import { IPaginationOptions } from "../../interface/pagination.type";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import fs from "fs";
 import path from "path";
-
 
 const registerUserIntoDB = async (payload: any) => {
   const hashedPassword: string = await bcrypt.hash(payload.password, 12);
