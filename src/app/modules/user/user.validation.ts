@@ -1,27 +1,38 @@
 import z from "zod";
 import { UserStatus } from "./user.constant";
 const registerUser = z.object({
-  body: z.object({
-    phone: z.string({
-      required_error: "Phone is required!",
+  phone: z.string({
+    required_error: "Phone is required!",
+  }),
+  email: z
+    .string({
+      required_error: "Email is required!",
+    })
+    .email({
+      message: "Invalid email format!",
     }),
-    email: z
-      .string({
-        required_error: "Email is required!",
-      })
-      .email({
-        message: "Invalid email format!",
-      }),
-    password: z.string({
-      required_error: "Password is required!",
-    }),
+  password: z.string({
+    required_error: "Password is required!",
   }),
 });
 
 const updateProfileSchema = z.object({
-  body: z.object({
-    name: z.string({ required_error: "Name is required!" }).optional(),
-  }),
+  age: z
+  .number()
+  .int({
+    message: "Age must be an integer!",
+  })
+  .optional(),
+bio: z
+  .string({
+    required_error: "Bio is required!",
+  })
+  .optional(),
+lastDonationDate: z
+  .string({
+    required_error: "Last donation date is required!",
+  })
+  .optional(),
 });
 
 const userStatusSchema = z.object({
