@@ -27,8 +27,25 @@ model User {
   CustomerForm    CustomerForm[]
   Review          Review[]
   Reminder        Reminder[]
+  notifications   Notifications[]   @relation("Notifications")
+  sender          Notifications[]   @relation("SenderNotifications")
 
   @@map("users")
+}
+
+model Notifications {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  senderId   String   @db.ObjectId
+  receiverId String   @db.ObjectId
+  title      String
+  body       String
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [receiverId], references: [id], name: "Notifications")
+  sender     User     @relation(fields: [senderId], references: [id], name: "SenderNotifications")
+
+  @@map("notifications")
 }
 
 model BusinessProfile {
