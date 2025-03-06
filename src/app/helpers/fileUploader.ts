@@ -69,6 +69,7 @@ const upload = multer({ storage: s3Storage });
 
 // Single image uploads
 const serviceImage = upload.single("serviceImage");
+const uploadProfileImage = upload.single("uploadProfileImage")
 const customerFormImage = upload.single("customerFormImage");
 const uploadProductImages = upload.array("productImages");
 
@@ -78,6 +79,7 @@ export const fileUploader = {
   upload,
   serviceImage,
   uploadProductImages,
-  customerFormImage
+  customerFormImage,
+  uploadProfileImage
 
 };

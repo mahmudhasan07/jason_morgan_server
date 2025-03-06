@@ -1,4 +1,5 @@
 import z from "zod";
+import { UserStatus } from "./user.constant";
 const registerUser = z.object({
   phone: z.string({
     required_error: "Phone is required!",
@@ -16,29 +17,19 @@ const registerUser = z.object({
 });
 
 const updateProfileSchema = z.object({
-  age: z
-  .number()
-  .int({
-    message: "Age must be an integer!",
-  })
-  .optional(),
-bio: z
-  .string({
-    required_error: "Bio is required!",
-  })
-  .optional(),
-lastDonationDate: z
-  .string({
-    required_error: "Last donation date is required!",
-  })
-  .optional(),
+  name: z.string({ required_error: "Name is required!" }).optional(),
 });
 
-
-
+const userStatusSchema = z.object({
+  status: z.enum([...UserStatus] as [string, ...string[]], {
+    message:
+      "Invalid status. Must be one of: " +
+      Object.values(UserStatus).join(", "),
+  }),
+});
 
 export const UserValidations = {
   registerUser,
   updateProfileSchema,
- 
+  userStatusSchema,
 };
