@@ -8,23 +8,44 @@ datasource db {
 }
 
 model User {
-  id          String       @id @default(auto()) @map("_id") @db.ObjectId
-  name        String?
-  email       String?       @unique
-  password    String?
-  customerId  String?
-  image       String?
-  accountId   String?
-  fcmToken    String?
-  role        UserRoleEnum @default(CUSTOMER)
-  status      UserStatus   @default(ACTIVATE)
-  isDeleted   Boolean      @default(false)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-
-
+  id              String            @id @default(auto()) @map("_id") @db.ObjectId
+  name            String?
+  email           String?           @unique
+  password        String?
+  customerId      String?
+  image           String?
+  accountId       String?
+  fcmToken        String?
+  role            UserRoleEnum      @default(CUSTOMER)
+  status          UserStatus        @default(ACTIVATE)
+  isDeleted       Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  BusinessProfile BusinessProfile[]
+  Booking         Booking[]
+  Service         Service[]
+  CustomerForm    CustomerForm[]
+  Review          Review[]
+  Reminder        Reminder[]
 
   @@map("users")
+}
+
+model BusinessProfile {
+  id                String              @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String              @db.ObjectId
+  businessName      String
+  businessAddress   String
+  startDay          String
+  endDay            String
+  startTime         String
+  endTime           String
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  userDetails       User                @relation(fields: [userId], references: [id])
+  BusinessAgreement BusinessAgreement[]
+
+  @@map("business_profiles")
 }
 
 model Otp {
@@ -38,6 +59,101 @@ model Otp {
   @@map("otps")
 }
 
+model Booking {
+  id             String         @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String?        @db.ObjectId
+  serviceUserId  String         @db.ObjectId
+  serviceId      String         @db.ObjectId
+  bookingDate    String
+  bookingTime    String
+  status         BookingStatus? @default(PENDING)
+  isPaymentDone  Boolean        @default(false)
+  userDetails    User?          @relation(fields: [userId], references: [id])
+  serviceDetails Service        @relation(fields: [serviceId], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  CustomerForm   CustomerForm[]
+}
+
+model Service {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String?   @db.ObjectId
+  name          String
+  description   String
+  price         Float
+  image         String?
+  discountPrice Float?    @default(0)
+  status        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  userDetails   User?     @relation(fields: [userId], references: [id])
+  Booking       Booking[]
+  Review        Review[]
+
+  @@map("services")
+}
+
+model CustomerForm {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String?  @db.ObjectId
+  bookingId       String   @db.ObjectId
+  firstName       String
+  lastName        String
+  email           String
+  phone           String
+  address         String
+  city            String
+  state           String
+  postalCode      Int
+  medicalHistory  Json[]
+  clientSignature String?
+  userDetails     User?    @relation(fields: [userId], references: [id])
+  bookingDetails  Booking  @relation(fields: [bookingId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("customer_forms")
+}
+
+model BusinessAgreement {
+  id                String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String           @db.ObjectId
+  businessId        String?          @db.ObjectId
+  agreement         Json[]
+  medicalDisclosure Json[]
+  businessDetails   BusinessProfile? @relation(fields: [businessId], references: [id])
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@map("business_aggrements")
+}
+
+model Review {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String   @db.ObjectId
+  serviceId      String   @db.ObjectId
+  rating         Int
+  review         String
+  userDetails    User     @relation(fields: [userId], references: [id])
+  serviceDetails Service  @relation(fields: [serviceId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("reviews")
+}
+
+model Reminder {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  title       String
+  description String
+  userDetails User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("reminders")
+}
+
 enum UserRoleEnum {
   CUSTOMER
   OWNER
@@ -49,4 +165,25 @@ enum UserStatus {
   ACTIVATE
   INACTIVATE
   BLOCKED
+}
+
+enum BookingStatus {
+  PENDING
+  COMPLETED
+  // ACCEPTED
+  // REJECTED
+  // CANCELLED
+}
+
+enum MedicalHistory {
+  SKIN_CONDITIONS
+  ALLERGIES
+  HEART_CONDITIONS
+  BLOOD_PRESSURE
+  DIABETES
+  EPILEPSY
+  PREGNANCY
+  RECENT_SURGERY
+  IMMUNE_DISORDERS
+  OTHER
 }

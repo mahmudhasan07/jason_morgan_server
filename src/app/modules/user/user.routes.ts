@@ -24,7 +24,7 @@ router.get(
 router.put(
   "/update-profile",
   auth("CUSTOMER", "OWNER", "ADMIN"),
-  fileUploader.uploadprofileImage,
+  fileUploader.uploadProfileImage,
   parseBodyData,
   UserControllers.updateMyProfile
 );

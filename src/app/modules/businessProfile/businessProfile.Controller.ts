@@ -1,0 +1,40 @@
+import { Request, Response } from "express";
+import catchAsync from "../../utils/catchAsync";
+import { decode } from "jsonwebtoken";
+import { businessProfileService } from "./businessProfile.Service";
+import sendResponse from "../../utils/sendResponse";
+import { StatusCodes } from "http-status-codes";
+
+const createBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
+    const body = req.body;
+    const token = req.headers.authorization as string;
+    const { id } = decode(token) as any;
+    const result = await businessProfileService.createBusinessProfile(body, id);
+    sendResponse(res, { statusCode: StatusCodes.CREATED, message: "Business Profile created successfully", data: result });
+})
+
+const getBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
+    const result = await businessProfileService.getBusinessProfile();
+    sendResponse(res, { statusCode: StatusCodes.OK, message: "All Business Profiles", data: result });
+})
+
+const getSingleBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
+    const id = req.params.id;
+    const result = await businessProfileService.getSingleBusinessProfile(id);
+    sendResponse(res, { statusCode: StatusCodes.OK, message: "Single Business Profile", data: result });
+})
+
+const updateBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
+    const body = req.body;
+    const id = req.params.id;
+    const result = await businessProfileService.updateBusinessProfile(body, id);
+    sendResponse(res, { statusCode: StatusCodes.OK, message: "Business Profile updated successfully", data: result });
+})
+
+const deleteBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
+    const id = req.params.id;
+    const result = await businessProfileService.deleteBusinessProfile(id);
+    sendResponse(res, { statusCode: StatusCodes.OK, message: "Business Profile deleted successfully", data: result });
+})
+
+export const businessProfileController = { createBusinessProfileController, getBusinessProfileController, getSingleBusinessProfileController, updateBusinessProfileController, deleteBusinessProfileController };

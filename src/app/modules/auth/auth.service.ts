@@ -44,7 +44,7 @@ const loginUserFromDB = async (payload: {
   // Generate a one-time password (OTP) and send it to the user's email
   const otp = Math.floor(100000 + Math.random() * 900000);
   await prisma.otp.upsert({
-    where: { email: payload.email },
+    where: { id: userData.id },
     update: { otp },
     create: { email: payload.email, otp },
   });
@@ -82,7 +82,7 @@ const loginUserFromDB = async (payload: {
     name: userData.name,
     email: userData.email,
     role: userData.role,
-    image: userData.image,
+    image: userData?.image ,
     status: userData.status,
     accessToken: accessToken,
   };
