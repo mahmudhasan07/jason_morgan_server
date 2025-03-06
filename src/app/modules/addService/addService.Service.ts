@@ -52,10 +52,20 @@ const getSingleServiceFromDB = async (id: string) => {
         },
         include: {
             userDetails: {
-                include: {
+                select: {
                     BusinessProfile: true
                 }
             }
+        }
+
+    })
+    return result
+}
+
+const getSearchServiceFromDB = async (service: string) => {
+    const result = await prisma.service.findMany({
+        where: {
+            name: service
         }
     })
     return result
@@ -104,4 +114,4 @@ const getMyServiceFromDB = (id: string) => {
 }
 
 
-export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB }
+export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB }

@@ -28,6 +28,12 @@ const getSingleServiceController = catchAsync(async (req: Request, res: Response
     sendResponse(res, { statusCode: StatusCodes.OK, message: "Single service", data: result });
 })
 
+const getServiceSearchController = catchAsync(async (req: Request, res: Response) => {
+    const service = req?.query?.service as string
+    const result = await serviceService.getSearchServiceFromDB(service)
+    sendResponse(res, { statusCode: StatusCodes.OK, message: "Service services", data: result });
+})
+
 const updateServiceController = catchAsync(async (req: Request, res: Response) => {
     const file = req.file as any;
     const data = req.body;
@@ -49,5 +55,5 @@ const getMyServiceController = catchAsync(async (req: Request, res: Response) =>
     sendResponse(res, { statusCode: StatusCodes.OK, message: "My services", data: result });
 })
 
-export const serviceController = { addServiceController, getAllServiceController, getSingleServiceController, updateServiceController, deleteServiceController, getMyServiceController };
+export const serviceController = { addServiceController, getAllServiceController, getSingleServiceController, updateServiceController, deleteServiceController, getMyServiceController, getServiceSearchController };
 

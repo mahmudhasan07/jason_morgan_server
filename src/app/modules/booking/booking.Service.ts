@@ -1,20 +1,34 @@
 import { Booking, PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient()
-const createBookingIntoDB = async (payload: Booking) => {
+const createBookingIntoDB = async (payload: Booking, id: string) => {
 
     const result = await prisma.booking.create({
         data: {
-            ...payload
+            ...payload,
+            userId: id
         }
     })
     return result
 }
 
-const getAllBooking = async () => {
-    const result = await prisma.booking.findMany()
-    return result
+const getAllBookingForUser = async (id: string) => {
 
+    const result = await prisma.booking.findMany({
+        where: {
+            userId: id
+        }
+    })
+    return result
+}
+const getAllBookingForOwners = async (id: string) => {
+
+    const result = await prisma.booking.findMany({
+        where: {
+            serviceUserId: id
+        }
+    })
+    return result
 }
 
 const deleteBooking = async (id: string) => {
@@ -30,5 +44,6 @@ const deleteBooking = async (id: string) => {
 
 export const bookingService = {
     createBookingIntoDB,
-    getAllBooking
+    getAllBookingForUser,
+    getAllBookingForOwners
 }

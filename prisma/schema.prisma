@@ -61,10 +61,11 @@ model Otp {
 model Booking {
   id             String         @id @default(auto()) @map("_id") @db.ObjectId
   userId         String?        @db.ObjectId
+  serviceUserId  String         @db.ObjectId
   serviceId      String         @db.ObjectId
-  bookingDate    DateTime
+  bookingDate    String
   bookingTime    String
-  status         BookingStatus  @default(PENDING)
+  status         BookingStatus? @default(PENDING)
   isPaymentDone  Boolean        @default(false)
   userDetails    User?          @relation(fields: [userId], references: [id])
   serviceDetails Service        @relation(fields: [serviceId], references: [id])
@@ -93,7 +94,8 @@ model Service {
 
 model CustomerForm {
   id              String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId          String   @db.ObjectId
+  userId          String?  @db.ObjectId
+  bookingId       String   @db.ObjectId
   firstName       String
   lastName        String
   email           String
@@ -104,8 +106,7 @@ model CustomerForm {
   postalCode      Int
   medicalHistory  Json[]
   clientSignature String?
-  bookingId       String   @db.ObjectId
-  userDetails     User     @relation(fields: [userId], references: [id])
+  userDetails     User?    @relation(fields: [userId], references: [id])
   bookingDetails  Booking  @relation(fields: [bookingId], references: [id])
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt

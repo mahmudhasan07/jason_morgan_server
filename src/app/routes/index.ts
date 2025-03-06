@@ -5,6 +5,7 @@ import { serviceRoutes } from "../modules/addService/addService.Routes";
 import { businessProfileRoutes } from "../modules/businessProfile/businessProfile.Routes";
 import { availableScheduleRoutes } from "../modules/availableschedule/availableschedule.Routes";
 import { bookingRoutes } from "../modules/booking/booking.Routes";
+import { customerFormRoutes } from "../modules/customerForm/customerForm.Routes";
 
 const router = express.Router();
 
@@ -32,6 +33,10 @@ const moduleRoutes = [
   {
     path: "/booking",
     route: bookingRoutes,
+  },
+  {
+    path: "/customer-form",
+    route: customerFormRoutes,
   },
 ];
 

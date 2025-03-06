@@ -5,7 +5,7 @@ import sendResponse from "../../utils/sendResponse";
 
 const availableScheduleController = catchAsync(async (req, res) => {
 
-    const id = req.query.id as string;
+    const id = req.query.userId as string;
     const date = req.query.date as string;
     const data = { id, date }
     const result = await scheduleService.availableScheduleService(data);
