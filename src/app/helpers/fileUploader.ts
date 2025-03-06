@@ -80,6 +80,7 @@ export const fileUploader = {
   serviceImage,
   uploadProductImages,
   customerFormImage,
-  uploadProfileImage
+  uploadProfileImage,
+  
 
 };
