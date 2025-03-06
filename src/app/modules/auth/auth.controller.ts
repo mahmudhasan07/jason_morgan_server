@@ -14,6 +14,8 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+
 const forgotPassword = catchAsync(async (req: Request, res: Response) => {
   const result = await AuthServices.forgotPassword(req.body);
 

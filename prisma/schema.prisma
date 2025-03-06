@@ -13,20 +13,20 @@ model User {
   email           String?           @unique
   password        String?
   customerId      String?
+  image           String?
   accountId       String?
   fcmToken        String?
-  image           String?
   role            UserRoleEnum      @default(CUSTOMER)
   status          UserStatus        @default(ACTIVATE)
   isDeleted       Boolean           @default(false)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   BusinessProfile BusinessProfile[]
-  reminders       Reminder[]
   Booking         Booking[]
+  Service         Service[]
   CustomerForm    CustomerForm[]
   Review          Review[]
-  AddService      Service[]
+  Reminder        Reminder[]
 
   @@map("users")
 }

@@ -36,8 +36,8 @@ const verifyOtp = z.object({
 });
 
 const changePassword = z.object({
-  email: z.string({
-    required_error: "Email is required!",
+  token: z.string({
+    required_error: "Token is required!",
   }),
   newPassword: z.string({
     required_error: "New password is required!",
