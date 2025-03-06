@@ -7,8 +7,7 @@ import { StatusCodes } from "http-status-codes";
 
 const createBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
     const body = req.body;
-    const token = req.headers.authorization as string;
-    const { id } = decode(token) as any;
+    const { id } = req.user
     const result = await businessProfileService.createBusinessProfile(body, id);
     sendResponse(res, { statusCode: StatusCodes.CREATED, message: "Business Profile created successfully", data: result });
 })

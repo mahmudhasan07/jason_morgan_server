@@ -16,6 +16,8 @@ model User {
   image           String?
   accountId       String?
   fcmToken        String?
+  latitude        Float?
+  longitude       Float?
   role            UserRoleEnum      @default(CUSTOMER)
   status          UserStatus        @default(ACTIVATE)
   isDeleted       Boolean           @default(false)
@@ -57,6 +59,8 @@ model BusinessProfile {
   endDay            String
   startTime         String
   endTime           String
+  latitude          Float?
+  longitude         Float?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   userDetails       User                @relation(fields: [userId], references: [id])

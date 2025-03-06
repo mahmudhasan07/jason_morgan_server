@@ -82,11 +82,11 @@ const getAllUsersFromDB = async (
 
   const searchFilter: any = options?.search
     ? {
-        name: {
-          contains: options.search, // Case-insensitive search
-          mode: "insensitive",
-        },
-      }
+      name: {
+        contains: options.search, // Case-insensitive search
+        mode: "insensitive",
+      },
+    }
     : {};
 
   const [result, total] = await prisma.$transaction([
@@ -259,6 +259,37 @@ const updateUserStatusIntoDB = async (id: string, status: UserStatus) => {
   return result;
 };
 
+
+const updateLocationIntoDB = async (payload: { latitude: string, longitude: string, id: string }) => {
+
+  const { latitude, longitude, id } = payload;
+
+  const result = await prisma.user.update({
+    where: {
+      id
+    },
+    data: {
+      latitude: parseFloat(latitude),
+      longitude: parseFloat(longitude)
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true,
+      latitude: true,
+      longitude: true,
+      role: true,
+      createdAt: true,
+      updatedAt: true
+    }
+  })
+
+  return result
+
+}
+
+
 export const UserServices = {
   registerUserIntoDB,
   getAllUsersFromDB,
@@ -266,4 +297,5 @@ export const UserServices = {
   getSpecificUserFromDB,
   updateUserStatusIntoDB,
   updateMyProfileIntoDB,
+  updateLocationIntoDB
 };

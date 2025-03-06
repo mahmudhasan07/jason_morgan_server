@@ -73,7 +73,6 @@ const uploadProfileImage = upload.single("uploadProfileImage")
 const customerFormImage = upload.single("customerFormImage");
 const uploadProductImages = upload.array("productImages");
 
-
 // Multiple image uploads
 
 export const fileUploader = {
@@ -81,7 +80,6 @@ export const fileUploader = {
   serviceImage,
   uploadProductImages,
   customerFormImage,
-  uploadProfileImage,
-  
+  uploadProfileImage
 
 };

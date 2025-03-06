@@ -35,4 +35,6 @@ router.put(
   UserControllers.updateUserStatus
 );
 
+router.patch("/location", auth(), UserControllers.updateLocationController)
+
 export const UserRouters = router;

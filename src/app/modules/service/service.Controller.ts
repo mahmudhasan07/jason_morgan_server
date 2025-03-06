@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import catchAsync from "../../utils/catchAsync";
-import { serviceService } from "./addService.Service";
+import { serviceService } from "./service.Service";
 import sendResponse from "../../utils/sendResponse";
 import { StatusCodes } from "http-status-codes";
 import { decode } from "jsonwebtoken";

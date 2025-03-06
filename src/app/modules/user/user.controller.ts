@@ -2,9 +2,10 @@ import httpStatus from "http-status";
 import { UserServices } from "./user.service";
 import sendResponse from "../../utils/sendResponse";
 import catchAsync from "../../utils/catchAsync";
-import { Request, Response } from "express";
+import { Request, response, Response } from "express";
 import pickValidFields from "../../utils/pickValidFields";
 import { homedir } from "os";
+import { StatusCodes } from "http-status-codes";
 
 const registerUser = catchAsync(async (req: Request, res: Response) => {
   const payload = req.body;
@@ -61,7 +62,7 @@ const updateMyProfile = catchAsync(async (req: Request, res: Response) => {
   const payload = req.body.bodyData;
   const file = req.file as any;
   const result = await UserServices.updateMyProfileIntoDB(id, payload, file, req.protocol, req.header("host"));
-homedir
+  homedir
   sendResponse(res, {
     statusCode: httpStatus.OK,
     message: 'User profile updated successfully',
@@ -83,6 +84,16 @@ const updateUserStatus = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateLocationController = catchAsync(async (req: Request, res: Response) => {
+
+  const latitude = req.query?.latitude as any
+  const longitude = req.query?.longitude as any
+  const id = req.user.id
+  const result = await UserServices.updateLocationIntoDB({ latitude, longitude, id })
+  sendResponse(res, { statusCode: StatusCodes.OK, message: "Location updated successfully", data: result });
+
+})
+
 
 export const UserControllers = {
   registerUser,
@@ -91,5 +102,5 @@ export const UserControllers = {
   getSpecificUser,
   updateUserStatus,
   updateMyProfile,
-
+  updateLocationController
 };

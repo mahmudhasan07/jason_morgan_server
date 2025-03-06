@@ -29,7 +29,7 @@ const userStatusSchema = z.object({
 });
 
 export const UserValidations = {
-  registerUser,
+  registerUser, 
   updateProfileSchema,
   userStatusSchema,
 };

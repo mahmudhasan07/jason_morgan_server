@@ -26,6 +26,9 @@ const getAllBookingForOwners = async (id: string) => {
     const result = await prisma.booking.findMany({
         where: {
             serviceUserId: id
+        },
+        include: {
+            CustomerForm: true
         }
     })
     return result

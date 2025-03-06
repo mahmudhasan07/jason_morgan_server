@@ -1,7 +1,7 @@
 import express from "express";
 import { AuthRouters } from "../modules/auth/auth.routes";
 import { UserRouters } from "../modules/user/user.routes";
-import { serviceRoutes } from "../modules/addService/addService.Routes";
+import { serviceRoutes } from "../modules/service/service.Routes";
 import { businessProfileRoutes } from "../modules/businessProfile/businessProfile.Routes";
 import { availableScheduleRoutes } from "../modules/availableschedule/availableschedule.Routes";
 import { bookingRoutes } from "../modules/booking/booking.Routes";
