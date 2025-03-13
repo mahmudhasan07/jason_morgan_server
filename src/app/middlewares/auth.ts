@@ -70,7 +70,7 @@ export const checkOTP = async (
     if (!token) {
       throw new ApiError(httpStatus.UNAUTHORIZED, "You are not authorized!");
     }
-    console.log(token);
+
 
     const verifiedUser = jwtHelpers.verifyToken(
       token,

@@ -110,11 +110,11 @@ const sendNotifications = async (senderId: string, req: any) => {
 
 
 
-const getNotificationsFromDB1= async (
+const getNotificationsFromDB1 = async (
   req: any,
   options: IPaginationOptions
 ) => {
-  const { page, limit, skip } = paginationHelper.calculatePagination(options);
+  // const { page, limit, skip } = paginationHelper.calculatePagination(options);
 
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
@@ -131,8 +131,6 @@ const getNotificationsFromDB1= async (
       },
     },
     orderBy: { createdAt: "desc" },
-    take: limit,
-    skip,
     select: {
       id: true,
       title: true,
@@ -164,8 +162,6 @@ const getNotificationsFromDB1= async (
       },
     },
     orderBy: { createdAt: "desc" },
-    take: limit,
-    skip,
     select: {
       id: true,
       title: true,
@@ -186,8 +182,6 @@ const getNotificationsFromDB1= async (
       total: await prisma.notifications.count({
         where: { receiverId: req.user.id },
       }),
-      page,
-      limit,
     },
     todayNotifications,
     last7DaysNotifications,

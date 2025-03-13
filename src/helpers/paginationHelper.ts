@@ -1,35 +1,15 @@
-type IOptions = {
-  page?: number;
-  limit?: number;
-  sortOrder?: string;
-  sortBy?: string;
-};
+import { Request } from "express";
 
-type IOptionsResult = {
-  page: number;
-  limit: number;
-  skip: number;
-  sortBy: string;
-  sortOrder: string;
-};
+export const paginationHelper = (result: any, req: Request) => {
 
-const calculatePagination = (options: IOptions): IOptionsResult => {
-  const page: number = Number(options.page) || 1;
-  const limit: number = Number(options.limit) || 25;
-  const skip: number = (Number(page) - 1) * limit;
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
+    const page = req.query.page ? parseInt(req.query.page as string) : 1;
 
-  const sortBy: string = options.sortBy || 'createdAt';
-  const sortOrder: string = options.sortOrder || 'desc';
+    const data = result.slice((page - 1) * limit, page * limit);
+    const total = result.length;
+    const totalPage = Math.ceil(result?.length / limit);
+    
 
-  return {
-    page,
-    limit,
-    skip,
-    sortBy,
-    sortOrder,
-  };
-};
+    return { data, limit, page, total, totalPage }
 
-export const paginationHelper = {
-  calculatePagination,
-};
+}

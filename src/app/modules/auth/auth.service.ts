@@ -223,6 +223,10 @@ const verifyOtp = async (payload: { email: string; otp: number }) => {
   return { token };
 };
 
+
+
+
+
 const changePassword = async (payload: any) => {
   console.log(parseInt(config.bcrypt_salt_rounds as any));
 

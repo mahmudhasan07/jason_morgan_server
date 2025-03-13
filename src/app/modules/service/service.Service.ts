@@ -54,11 +54,15 @@ const getSingleServiceFromDB = async (id: string) => {
                 select: {
                     BusinessProfile: true
                 }
-            }
+            },
+            Review: true,
         }
 
     })
-    return result
+
+    const totalReview = result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+    const data = { ...result, totalReview: totalReview, avgRating: totalReview / (result?.Review?.length || 1) }
+    return data
 }
 
 const getSearchServiceFromDB = async (service: string) => {

@@ -19,11 +19,15 @@ const registerUserIntoDB = async (payload: any) => {
     password: hashedPassword,
   };
 
+
+
   const existingUser = await prisma.user.findUnique({
     where: {
       email: payload.email.trim(),
     },
   });
+
+
 
   if (existingUser) {
     throw new ApiError(httpStatus.CONFLICT, "User already exists");
@@ -36,6 +40,8 @@ const registerUserIntoDB = async (payload: any) => {
       name: payload.fullName || undefined,
       phone: payload.phone || undefined,
     });
+
+    
 
     if (!stripeCustomer.id) {
       throw new ApiError(
@@ -78,7 +84,7 @@ const registerUserIntoDB = async (payload: any) => {
 const getAllUsersFromDB = async (
   options: IPaginationOptions & { search?: string }
 ) => {
-  const { page, limit, skip } = paginationHelper.calculatePagination(options);
+  // const { page, limit } = paginationHelper(options, req);
 
   const searchFilter: any = options?.search
     ? {
@@ -89,10 +95,11 @@ const getAllUsersFromDB = async (
     }
     : {};
 
+    
+
   const [result, total] = await prisma.$transaction([
     prisma.user.findMany({
-      skip,
-      take: limit,
+
       where: {
         role: {
           not: "SUPERADMIN",
@@ -125,10 +132,8 @@ const getAllUsersFromDB = async (
 
   return {
     meta: {
-      page,
-      limit,
       total,
-      totalPage: Math.ceil(total / limit),
+      // totalPage: Math.ceil(total / limit),
     },
     data: result,
   };

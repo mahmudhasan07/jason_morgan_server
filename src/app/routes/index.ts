@@ -6,6 +6,8 @@ import { businessProfileRoutes } from "../modules/businessProfile/businessProfil
 import { availableScheduleRoutes } from "../modules/availableschedule/availableschedule.Routes";
 import { bookingRoutes } from "../modules/booking/booking.Routes";
 import { customerFormRoutes } from "../modules/customerForm/customerForm.Routes";
+import { reviewRoutes } from "../modules/review/review.Routes";
+import { adminRoutes } from "../modules/admin/admin.Routes";
 
 const router = express.Router();
 
@@ -37,6 +39,14 @@ const moduleRoutes = [
   {
     path: "/customer-form",
     route: customerFormRoutes,
+  },
+  {
+    path: "/review",
+    route: reviewRoutes,
+  },
+  {
+    path: "/admin",
+    route: adminRoutes,
   },
 ];
 

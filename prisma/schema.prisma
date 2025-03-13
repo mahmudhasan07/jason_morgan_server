@@ -63,7 +63,7 @@ model BusinessProfile {
   longitude         Float?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
-  userDetails       User                @relation(fields: [userId], references: [id])
+  userDetails       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   BusinessAgreement BusinessAgreement[]
 
   @@map("business_profiles")
@@ -89,8 +89,8 @@ model Booking {
   bookingTime    String
   status         BookingStatus? @default(PENDING)
   isPaymentDone  Boolean        @default(false)
-  userDetails    User?          @relation(fields: [userId], references: [id])
-  serviceDetails Service        @relation(fields: [serviceId], references: [id])
+  userDetails    User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceDetails Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   CustomerForm   CustomerForm[]
@@ -107,7 +107,7 @@ model Service {
   status        Boolean   @default(true)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  userDetails   User?     @relation(fields: [userId], references: [id])
+  userDetails   User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
   Booking       Booking[]
   Review        Review[]
 
@@ -128,8 +128,8 @@ model CustomerForm {
   postalCode      Int
   medicalHistory  Json[]
   clientSignature String?
-  userDetails     User?    @relation(fields: [userId], references: [id])
-  bookingDetails  Booking  @relation(fields: [bookingId], references: [id])
+  userDetails     User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingDetails  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -142,7 +142,7 @@ model BusinessAgreement {
   businessId        String?          @db.ObjectId
   agreement         Json[]
   medicalDisclosure Json[]
-  businessDetails   BusinessProfile? @relation(fields: [businessId], references: [id])
+  businessDetails   BusinessProfile? @relation(fields: [businessId], references: [id], onDelete: Cascade)
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
@@ -155,8 +155,8 @@ model Review {
   serviceId      String   @db.ObjectId
   rating         Int
   review         String
-  userDetails    User     @relation(fields: [userId], references: [id])
-  serviceDetails Service  @relation(fields: [serviceId], references: [id])
+  userDetails    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceDetails Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -191,9 +191,6 @@ enum UserStatus {
 enum BookingStatus {
   PENDING
   COMPLETED
-  // ACCEPTED
-  // REJECTED
-  // CANCELLED
 }
 
 enum MedicalHistory {
