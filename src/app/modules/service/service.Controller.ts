@@ -30,6 +30,7 @@ const getSingleServiceController = catchAsync(async (req: Request, res: Response
 
 const getServiceSearchController = catchAsync(async (req: Request, res: Response) => {
     const service = req?.query?.service as string
+
     const result = await serviceService.getSearchServiceFromDB(service)
     sendResponse(res, { statusCode: StatusCodes.OK, message: "Service services", data: result });
 })

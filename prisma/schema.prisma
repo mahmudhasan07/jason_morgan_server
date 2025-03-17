@@ -8,9 +8,9 @@ datasource db {
 }
 
 model User {
-  id              String            @id @default(auto()) @map("_id") @db.ObjectId
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
   name            String?
-  email           String?           @unique
+  email           String?          @unique
   password        String?
   customerId      String?
   image           String?
@@ -18,19 +18,20 @@ model User {
   fcmToken        String?
   latitude        Float?
   longitude       Float?
-  role            UserRoleEnum      @default(CUSTOMER)
-  status          UserStatus        @default(ACTIVATE)
-  isDeleted       Boolean           @default(false)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  BusinessProfile BusinessProfile[]
+  role            UserRoleEnum     @default(CUSTOMER)
+  status          UserStatus       @default(ACTIVATE)
+  isDeleted       Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  BusinessProfile BusinessProfile?
   Booking         Booking[]
   Service         Service[]
   CustomerForm    CustomerForm[]
   Review          Review[]
-  Reminder        Reminder[]
-  notifications   Notifications[]   @relation("Notifications")
-  sender          Notifications[]   @relation("SenderNotifications")
+
+  notifications Notifications[] @relation("Notifications")
+  sender        Notifications[] @relation("SenderNotifications")
+  Payment       Payment[]
 
   @@map("users")
 }
@@ -52,7 +53,7 @@ model Notifications {
 
 model BusinessProfile {
   id                String              @id @default(auto()) @map("_id") @db.ObjectId
-  userId            String              @db.ObjectId
+  userId            String              @unique @db.ObjectId
   businessName      String
   businessAddress   String
   startDay          String
@@ -81,19 +82,21 @@ model Otp {
 }
 
 model Booking {
-  id             String         @id @default(auto()) @map("_id") @db.ObjectId
-  userId         String?        @db.ObjectId
-  serviceUserId  String         @db.ObjectId
-  serviceId      String         @db.ObjectId
-  bookingDate    String
-  bookingTime    String
-  status         BookingStatus? @default(PENDING)
-  isPaymentDone  Boolean        @default(false)
-  userDetails    User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  serviceDetails Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  CustomerForm   CustomerForm[]
+  id              String         @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String?        @db.ObjectId
+  serviceUserId   String         @db.ObjectId
+  serviceId       String         @db.ObjectId
+  bookingDate     String
+  bookingTime     String
+  paymentIntentId String?
+  isPaid          Boolean?
+  status          BookingStatus? @default(PENDING)
+  isPaymentDone   Boolean        @default(false)
+  userDetails     User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceDetails  Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  CustomerForm    CustomerForm[]
 }
 
 model Service {
@@ -112,6 +115,24 @@ model Service {
   Review        Review[]
 
   @@map("services")
+}
+
+model Payment {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  paymentIntentId String?
+  userId          String?  @db.ObjectId
+  amount          Float?
+  customerId      String?
+  bookingId       String?  @db.ObjectId
+  paymentMethodId String?
+  paymentDate     DateTime
+  isTransfer      Boolean  @default(false)
+  invoiceUrl      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  User            User?    @relation(fields: [userId], references: [id])
+
+  @@map("payments")
 }
 
 model CustomerForm {
@@ -161,18 +182,6 @@ model Review {
   updatedAt      DateTime @updatedAt
 
   @@map("reviews")
-}
-
-model Reminder {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId      String   @db.ObjectId
-  title       String
-  description String
-  userDetails User     @relation(fields: [userId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("reminders")
 }
 
 enum UserRoleEnum {

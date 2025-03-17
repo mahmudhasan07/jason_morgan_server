@@ -1,11 +1,77 @@
 import { PrismaClient } from "@prisma/client";
+import { stripe } from "../../utils/stripe";
+import ApiError from "../../errors/ApiError";
+import httpStatus from "http-status";
+import { StripeServices } from "../payment/payment.service";
 
 const prisma = new PrismaClient();
 
 const createServiceIntoDB = async (file: any, body: any, id: string) => {
 
+    const existingUser = await prisma.user.findUnique({
+        where: {
+            id
+        }
+    })
+
+    if(!existingUser) {
+        throw new ApiError(httpStatus.NOT_FOUND, "User not found")
+    }
+
+ if (existingUser?.accountId === null && existingUser?.email) {
+    const stripeAccount = await stripe.accounts.create({
+      type: "express",
+      country: "US",
+      email: existingUser?.email,
+      metadata: {
+        userId: id,
+      },
+      capabilities: {
+        card_payments: { requested: true },
+        transfers: { requested: true },
+      },
+    });
+console.log(44)
+
+    if (!stripeAccount || !stripeAccount.id) {
+      throw new ApiError(
+        httpStatus.INTERNAL_SERVER_ERROR,
+        "Failed to create a Stripe account"
+      );
+    }
+    let updateUser = await prisma.user.update({
+      where: {
+        id: id,
+      },
+      data: {
+        accountId: stripeAccount.id,
+      },
+    });
+
+
+  StripeServices.generateNewAccountLink(updateUser); 
+
+
+    throw new ApiError(
+      httpStatus.EXPECTATION_FAILED,
+      "We sent you an onboarding URL. Please check your email."
+    );
+  } else if (existingUser?.accountId) {
+    const isAccount = await stripe.accounts.retrieve(
+      existingUser?.accountId as string
+    );
+
+    if (!isAccount.details_submitted || !isAccount.charges_enabled) {
+      await StripeServices.generateNewAccountLink(existingUser);
+      throw new ApiError(
+       httpStatus.EXPECTATION_FAILED,
+      "We sent you an onboarding URL. Please check your email."
+      );
+    }
+  }
 
     const result = await prisma.service.create({
+        
         data: {
             ...body,
             userId: id,
@@ -68,10 +134,34 @@ const getSingleServiceFromDB = async (id: string) => {
 const getSearchServiceFromDB = async (service: string) => {
     const result = await prisma.service.findMany({
         where: {
-            name: service
+            name: {
+                contains: service,
+                mode: "insensitive"
+            }
+        },
+        select: {
+            name: true,
+            image: true,
+            price: true,
+            userDetails: {
+                select: {
+                    BusinessProfile: true
+                }
+            },
+            Review: true
         }
     })
-    return result
+
+    const searchResult = result?.map((service) => {
+
+        const location = service?.userDetails?.BusinessProfile && service?.userDetails?.BusinessProfile.businessAddress
+        const averageRating = service?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+
+        return { ...service, location, averageRating }
+
+    })
+
+    return searchResult
 }
 
 

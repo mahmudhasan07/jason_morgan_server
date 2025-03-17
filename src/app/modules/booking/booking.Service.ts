@@ -9,7 +9,10 @@ const createBookingIntoDB = async (payload: Booking, id: string) => {
             userId: id
         }
     })
+
     return result
+
+
 }
 
 const getAllBookingForUser = async (id: string) => {

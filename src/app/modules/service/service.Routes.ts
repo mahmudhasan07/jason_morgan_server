@@ -17,6 +17,7 @@ route.get("/single/:id", serviceController.getSingleServiceController)
 route.put("/:id", auth(UserRoleEnum.OWNER), fileUploader.serviceImage, parseBodyData, validateRequest(serviceValidation), serviceController.updateServiceController)
 route.delete("/:id", auth(UserRoleEnum.OWNER), serviceController.deleteServiceController)
 route.get("/my-service", auth(UserRoleEnum.OWNER), serviceController.getMyServiceController)
+route.get("/search", serviceController.getServiceSearchController)
 
 
 export const serviceRoutes = route
