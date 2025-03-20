@@ -1,4 +1,5 @@
 import { Booking, PrismaClient } from "@prisma/client";
+import { notificationServices } from "../notifications/notification.service";
 
 const prisma = new PrismaClient()
 const createBookingIntoDB = async (payload: Booking, id: string) => {
@@ -9,6 +10,8 @@ const createBookingIntoDB = async (payload: Booking, id: string) => {
             userId: id
         }
     })
+
+    await notificationServices.sendSingleNotification(id, payload.serviceUserId, { title: "New Booking", body: "You have a new booking" })
 
     return result
 
