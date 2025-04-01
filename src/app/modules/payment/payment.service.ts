@@ -132,22 +132,22 @@ const transferFundsWithStripe = async (userId: string, bookingId: string) => {
     },
   });
 
-  const existingBooking = await prisma.booking.findUnique({
-    where: {
-      id: bookingId,
-    },
-    select: {
-      serviceId: true,
-      service: {
-        select: {
-          userId: true,
-        },
-      },
-      price: true,
-      paymentIntentId: true,
-      status: true,
-    },
-  });
+  // const existingBooking = await prisma.booking.findUnique({
+  //   where: {
+  //     id: bookingId,
+  //   },
+  //   select: {
+  //     serviceId: true,
+  //     service: {
+  //       select: {
+  //         userId: true,
+  //       },
+  //     },
+  //     price: true,
+  //     paymentIntentId: true,
+  //     status: true,
+  //   },
+  // });
 
   const user = await prisma.user.findUniqueOrThrow({
     where: {
