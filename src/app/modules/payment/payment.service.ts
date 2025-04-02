@@ -122,123 +122,123 @@ const authorizedPaymentWithSaveCardFromStripe = async (payload: {
   }
 };
 
-const transferFundsWithStripe = async (userId: string, bookingId: string) => {
-  const existingUser = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
-    select: {
-      accountId: true,
-    },
-  });
+// const transferFundsWithStripe = async (userId: string, bookingId: string) => {
+//   const existingUser = await prisma.user.findUnique({
+//     where: {
+//       id: userId,
+//     },
+//     select: {
+//       accountId: true,
+//     },
+//   });
 
-  // const existingBooking = await prisma.booking.findUnique({
-  //   where: {
-  //     id: bookingId,
-  //   },
-  //   select: {
-  //     serviceId: true,
-  //     service: {
-  //       select: {
-  //         userId: true,
-  //       },
-  //     },
-  //     price: true,
-  //     paymentIntentId: true,
-  //     status: true,
-  //   },
-  // });
+//   // const existingBooking = await prisma.booking.findUnique({
+//   //   where: {
+//   //     id: bookingId,
+//   //   },
+//   //   select: {
+//   //     serviceId: true,
+//   //     service: {
+//   //       select: {
+//   //         userId: true,
+//   //       },
+//   //     },
+//   //     price: true,
+//   //     paymentIntentId: true,
+//   //     status: true,
+//   //   },
+//   // });
 
-  const user = await prisma.user.findUniqueOrThrow({
-    where: {
-      id: existingBooking?.service?.userId ?? "",
-    },
-    select: {
-      email: true,
-    },
-  });
+//   // const user = await prisma.user.findUniqueOrThrow({
+//   //   where: {
+//   //     id: existingBooking?.service?.userId ?? "",
+//   //   },
+//   //   select: {
+//   //     email: true,
+//   //   },
+//   // });
 
-  //  const payment = await prisma.payment.create({
-  //    data: {
-  //      paymentIntentId: paymentIntent.id,
-  //      customerId,
-  //      paymentMethodId,
-  //      amount,
-  //      bookingId,
-  //      paymentDate: new Date(),
-  //    },
-  //    select: { id: true },
-  //  });
+//   //  const payment = await prisma.payment.create({
+//   //    data: {
+//   //      paymentIntentId: paymentIntent.id,
+//   //      customerId,
+//   //      paymentMethodId,
+//   //      amount,
+//   //      bookingId,
+//   //      paymentDate: new Date(),
+//   //    },
+//   //    select: { id: true },
+//   //  });
 
-  await prisma.booking.update({
-    where: {
-      id: bookingId,
-    },
-    data: {
-      status: "COMPLETED",
-    },
-  });
+//   await prisma.booking.update({
+//     where: {
+//       id: bookingId,
+//     },
+//     data: {
+//       status: "COMPLETED",
+//     },
+//   });
 
-  const paymentId = await prisma.payment.findFirst({
-    where: {
-      bookingId: bookingId,
-    },
-    select: {
-      id: true,
-    },
-  });
+//   const paymentId = await prisma.payment.findFirst({
+//     where: {
+//       bookingId: bookingId,
+//     },
+//     select: {
+//       id: true,
+//     },
+//   });
 
-  if (!paymentId) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Payment not found");
-  }
+//   if (!paymentId) {
+//     throw new ApiError(httpStatus.NOT_FOUND, "Payment not found");
+//   }
 
-  await prisma.payment.update({
-    where: {
-      id: paymentId.id,
-    },
-    data: {
-      isTransfer: true,
-    },
-  });
+//   await prisma.payment.update({
+//     where: {
+//       id: paymentId.id,
+//     },
+//     data: {
+//       isTransfer: true,
+//     },
+//   });
 
-  const paymentIntent = await stripe.paymentIntents.retrieve(
-    existingBooking?.paymentIntentId ?? ""
-  );
+//   const paymentIntent = await stripe.paymentIntents.retrieve(
+//     existingBooking?.paymentIntentId ?? ""
+//   );
 
-  if (paymentIntent.status !== "succeeded") {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Payment intent has not been successful."
-    );
-  }
+//   if (paymentIntent.status !== "succeeded") {
+//     throw new ApiError(
+//       httpStatus.BAD_REQUEST,
+//       "Payment intent has not been successful."
+//     );
+//   }
 
-  const amountReceived = paymentIntent.amount_received;
-  if (amountReceived <= 0) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "No funds available in the payment intent."
-    );
-  }
+//   const amountReceived = paymentIntent.amount_received;
+//   if (amountReceived <= 0) {
+//     throw new ApiError(
+//       httpStatus.BAD_REQUEST,
+//       "No funds available in the payment intent."
+//     );
+//   }
 
-  const destinationAccountId = existingUser?.accountId;
-  if (!destinationAccountId) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "No connected account found for the user."
-    );
-  }
+//   const destinationAccountId = existingUser?.accountId;
+//   if (!destinationAccountId) {
+//     throw new ApiError(
+//       httpStatus.BAD_REQUEST,
+//       "No connected account found for the user."
+//     );
+//   }
 
-  const transferAmount = Math.floor(amountReceived * 0.9);
+//   const transferAmount = Math.floor(amountReceived * 0.9);
 
-  const transfer = await stripe.transfers.create({
-    amount: transferAmount,
-    currency: "usd",
-    destination: destinationAccountId,
-    description: "Transfer to connected account after payment",
-  });
+//   const transfer = await stripe.transfers.create({
+//     amount: transferAmount,
+//     currency: "usd",
+//     destination: destinationAccountId,
+//     description: "Transfer to connected account after payment",
+//   });
 
-  return transfer;
-};
+//   return transfer;
+// };
 
 const capturePaymentRequestToStripe = async (payload: {
   paymentIntentId: string;
@@ -437,7 +437,7 @@ export const StripeServices = {
   getCustomerSavedCardsFromStripe,
   deleteCardFromCustomer,
   refundPaymentToCustomer,
-  transferFundsWithStripe,
+  // transferFundsWithStripe,
   getCustomerDetailsFromStripe,
   getAllCustomersFromStripe,
   // updateAccount,
