@@ -14,64 +14,65 @@ const createServiceIntoDB = async (file: any, body: any, id: string) => {
         }
     })
 
-    if(!existingUser) {
+    if (!existingUser) {
         throw new ApiError(httpStatus.NOT_FOUND, "User not found")
     }
 
- if (existingUser?.accountId === null && existingUser?.email) {
-    const stripeAccount = await stripe.accounts.create({
-      type: "express",
-      country: "US",
-      email: existingUser?.email,
-      metadata: {
-        userId: id,
-      },
-      capabilities: {
-        card_payments: { requested: true },
-        transfers: { requested: true },
-      },
-    });
-console.log(44)
+    if (existingUser?.accountId === null && existingUser?.email) {
+        const stripeAccount = await stripe.accounts.create({
+            type: "express",
+            country: "US",
+            email: existingUser?.email,
+            metadata: {
+                userId: id,
+            },
+            capabilities: {
+                card_payments: { requested: true },
+                transfers: { requested: true },
+            },
+        });
+        console.log(44)
 
-    if (!stripeAccount || !stripeAccount.id) {
-      throw new ApiError(
-        httpStatus.INTERNAL_SERVER_ERROR,
-        "Failed to create a Stripe account"
-      );
+        if (!stripeAccount || !stripeAccount.id) {
+            throw new ApiError(
+                httpStatus.INTERNAL_SERVER_ERROR,
+                "Failed to create a Stripe account"
+            );
+        }
+        let updateUser = await prisma.user.update({
+            where: {
+                id: id,
+            },
+            data: {
+                accountId: stripeAccount.id,
+            },
+        });
+
+
+        StripeServices.generateNewAccountLink(updateUser);
+
+
+        throw new ApiError(
+            httpStatus.EXPECTATION_FAILED,
+            "We sent you an onboarding URL. Please check your email."
+        );
+    } 
+    else if (existingUser?.accountId) {
+        const isAccount = await stripe.accounts.retrieve(
+            existingUser?.accountId as string
+        );
+
+        if (!isAccount.details_submitted || !isAccount.charges_enabled) {
+            await StripeServices.generateNewAccountLink(existingUser);
+            throw new ApiError(
+                httpStatus.EXPECTATION_FAILED,
+                "We sent you an onboarding URL. Please check your email."
+            );
+        }
     }
-    let updateUser = await prisma.user.update({
-      where: {
-        id: id,
-      },
-      data: {
-        accountId: stripeAccount.id,
-      },
-    });
-
-
-  StripeServices.generateNewAccountLink(updateUser); 
-
-
-    throw new ApiError(
-      httpStatus.EXPECTATION_FAILED,
-      "We sent you an onboarding URL. Please check your email."
-    );
-  } else if (existingUser?.accountId) {
-    const isAccount = await stripe.accounts.retrieve(
-      existingUser?.accountId as string
-    );
-
-    if (!isAccount.details_submitted || !isAccount.charges_enabled) {
-      await StripeServices.generateNewAccountLink(existingUser);
-      throw new ApiError(
-       httpStatus.EXPECTATION_FAILED,
-      "We sent you an onboarding URL. Please check your email."
-      );
-    }
-  }
 
     const result = await prisma.service.create({
-        
+
         data: {
             ...body,
             userId: id,
