@@ -13,7 +13,7 @@ const registerUser = catchAsync(async (req: Request, res: Response) => {
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
-    message: "User registered successfully",
+    message: "Please check your email to verify your account",
     data: result,
   });
 });

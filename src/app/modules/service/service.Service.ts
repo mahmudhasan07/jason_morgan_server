@@ -31,7 +31,7 @@ const createServiceIntoDB = async (file: any, body: any, id: string) => {
                 transfers: { requested: true },
             },
         });
-        console.log(44)
+        
 
         if (!stripeAccount || !stripeAccount.id) {
             throw new ApiError(

@@ -19,7 +19,7 @@ model User {
   latitude        Float?
   longitude       Float?
   role            UserRoleEnum     @default(CUSTOMER)
-  status          UserStatus       @default(ACTIVATE)
+  status          UserStatus       @default(INACTIVATE)
   isDeleted       Boolean          @default(false)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
