@@ -8,9 +8,8 @@ import { StatusCodes } from "http-status-codes";
 const createCustomerController = catchAsync(async (req: Request, res: Response) => {
     const body = req.body
     const file = req.file
-    const token = req.headers.authorization as any
-    const { id } = decode(token) as { id: string }
-    
+    const { id } = req.user
+
     const result = await customerFormService.createCustomerFormIntoDB(body, file, id)
     sendResponse(res, { statusCode: StatusCodes.CREATED, message: "Form created successfully", success: true, data: result })
 

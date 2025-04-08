@@ -24,12 +24,13 @@ const availableScheduleService = async (payload: { id: string, date: string }) =
             BusinessProfile: true,
             Booking: true
         }
-    })    
+    })
 
-    const startDay = userProfile?.BusinessProfile[0].startDay
-    const endDay = userProfile?.BusinessProfile[0].endDay
-    const openingHour = userProfile?.BusinessProfile[0].startTime
-    const closingHour = userProfile?.BusinessProfile[0].endTime
+    
+    const startDay = userProfile?.BusinessProfile?.startDay ;
+    const endDay = userProfile?.BusinessProfile?.endDay;
+    const openingHour = userProfile?.BusinessProfile?.startTime;
+    const closingHour = userProfile?.BusinessProfile?.endTime;
     // console.log(date, { startDay, endDay, openingHour, closingHour });
 
     const { isOpen, schedules } = getStoreSchedules(date, { startDay, endDay, openingHour, closingHour })

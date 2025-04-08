@@ -1,11 +1,14 @@
 import express from "express";
 import { AuthRouters } from "../modules/auth/auth.routes";
 import { UserRouters } from "../modules/user/user.routes";
-import { serviceRoutes } from "../modules/addService/addService.Routes";
+import { serviceRoutes } from "../modules/service/service.Routes";
 import { businessProfileRoutes } from "../modules/businessProfile/businessProfile.Routes";
 import { availableScheduleRoutes } from "../modules/availableschedule/availableschedule.Routes";
 import { bookingRoutes } from "../modules/booking/booking.Routes";
 import { customerFormRoutes } from "../modules/customerForm/customerForm.Routes";
+import { reviewRoutes } from "../modules/review/review.Routes";
+import { adminRoutes } from "../modules/admin/admin.Routes";
+import { findNearByRoutes } from "../modules/findNearBy/findNearBy.Routes";
 
 const router = express.Router();
 
@@ -37,6 +40,18 @@ const moduleRoutes = [
   {
     path: "/customer-form",
     route: customerFormRoutes,
+  },
+  {
+    path: "/review",
+    route: reviewRoutes,
+  },
+  {
+    path: "/admin",
+    route: adminRoutes,
+  },
+  {
+    path: "/find-near-by",
+    route: findNearByRoutes,
   },
 ];
 

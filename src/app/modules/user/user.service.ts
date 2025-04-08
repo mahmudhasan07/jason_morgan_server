@@ -11,6 +11,70 @@ import { IPaginationOptions } from "../../interface/pagination.type";
 import { paginationHelper } from "../../../helpers/paginationHelper";
 import fs from "fs";
 import path from "path";
+import sentEmailUtility from "../../utils/sentEmailUtility";
+
+
+const otpFn = async (payload: any) => {
+  const OTP_EXPIRY_TIME = 5 * 60 * 1000; // OTP valid for 5 minutes
+  const expiry = new Date(Date.now() + OTP_EXPIRY_TIME);
+
+  // Generate OTP
+  const otp = Math.floor(100000 + Math.random() * 900000); // 6-digit OTP
+
+  // Email subject and plain text
+  const emailSubject = "OTP Verification";
+  const emailText = `Your OTP is: ${otp}`;
+
+  // HTML email content
+  const emailHTML = `<!DOCTYPE html>
+  <html lang="en">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>OTP Verification</title>
+  </head>
+  <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f6f9fc; margin: 0; padding: 0; line-height: 1.6;">
+      <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
+          <div style="background-color: #FF7600; background-image: linear-gradient(135deg, #FF7600, #45a049); padding: 30px 20px; text-align: center;">
+              <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);">OTP Verification</h1>
+          </div>
+          <div style="padding: 20px 12px; text-align: center;">
+              <p style="font-size: 18px; color: #333333; margin-bottom: 10px;">Hello,</p>
+              <p style="font-size: 18px; color: #333333; margin-bottom: 20px;">Your OTP for verifying your account is:</p>
+              <p style="font-size: 36px; font-weight: bold; color: #FF7600; margin: 20px 0; padding: 10px 20px; background-color: #f0f8f0; border-radius: 8px; display: inline-block; letter-spacing: 5px;">${otp}</p>
+              <p style="font-size: 16px; color: #555555; margin-bottom: 20px; max-width: 400px; margin-left: auto; margin-right: auto;">Please enter this OTP to complete the verification process. This OTP is valid for 5 minutes.</p>
+              <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                  <p style="font-size: 14px; color: #888888; margin-bottom: 4px;">Thank you for choosing our service!</p>
+                  <p style="font-size: 14px; color: #888888; margin-bottom: 0;">If you didn't request this OTP, please ignore this email.</p>
+              </div>
+          </div>
+          <div style="background-color: #f9f9f9; padding: 10px; text-align: center; font-size: 12px; color: #999999;">
+              <p style="margin: 0;">© 2023 Your Company Name. All rights reserved.</p>
+          </div>
+      </div>
+  </body>
+  </html>`;
+
+  // Send email with plain text and HTML
+  await sentEmailUtility(payload.email, emailSubject, emailText, emailHTML);
+
+  await prisma.otp.upsert({
+    where: {
+      email: payload.email
+    },
+    update: {
+      otp: otp,
+      expiry: expiry
+    },
+    create: {
+      otp: otp,
+      email: payload.email,
+      expiry: expiry,
+    },
+  })
+
+}
+
 
 const registerUserIntoDB = async (payload: any) => {
   const hashedPassword: string = await bcrypt.hash(payload.password, 12);
@@ -19,15 +83,23 @@ const registerUserIntoDB = async (payload: any) => {
     password: hashedPassword,
   };
 
+
+
   const existingUser = await prisma.user.findUnique({
     where: {
       email: payload.email.trim(),
     },
   });
 
-  if (existingUser) {
+
+  if (existingUser?.status == UserStatus.ACTIVATE) {
     throw new ApiError(httpStatus.CONFLICT, "User already exists");
   }
+  if (existingUser?.status == UserStatus.INACTIVATE) {
+    return await otpFn(payload);
+  }
+
+
 
   const result = await prisma.$transaction(async (transactionClient: any) => {
     // Create a Stripe customer
@@ -36,6 +108,8 @@ const registerUserIntoDB = async (payload: any) => {
       name: payload.fullName || undefined,
       phone: payload.phone || undefined,
     });
+
+
 
     if (!stripeCustomer.id) {
       throw new ApiError(
@@ -72,27 +146,30 @@ const registerUserIntoDB = async (payload: any) => {
     };
   });
 
+  await otpFn(payload);
+
   return result;
 };
 
 const getAllUsersFromDB = async (
   options: IPaginationOptions & { search?: string }
 ) => {
-  const { page, limit, skip } = paginationHelper.calculatePagination(options);
+  // const { page, limit } = paginationHelper(options, req);
 
   const searchFilter: any = options?.search
     ? {
-        name: {
-          contains: options.search, // Case-insensitive search
-          mode: "insensitive",
-        },
-      }
+      name: {
+        contains: options.search, // Case-insensitive search
+        mode: "insensitive",
+      },
+    }
     : {};
+
+
 
   const [result, total] = await prisma.$transaction([
     prisma.user.findMany({
-      skip,
-      take: limit,
+
       where: {
         role: {
           not: "SUPERADMIN",
@@ -125,10 +202,8 @@ const getAllUsersFromDB = async (
 
   return {
     meta: {
-      page,
-      limit,
       total,
-      totalPage: Math.ceil(total / limit),
+      // totalPage: Math.ceil(total / limit),
     },
     data: result,
   };
@@ -259,6 +334,37 @@ const updateUserStatusIntoDB = async (id: string, status: UserStatus) => {
   return result;
 };
 
+
+const updateLocationIntoDB = async (payload: { latitude: string, longitude: string, id: string }) => {
+
+  const { latitude, longitude, id } = payload;
+
+  const result = await prisma.user.update({
+    where: {
+      id
+    },
+    data: {
+      latitude: parseFloat(latitude),
+      longitude: parseFloat(longitude)
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true,
+      latitude: true,
+      longitude: true,
+      role: true,
+      createdAt: true,
+      updatedAt: true
+    }
+  })
+
+  return result
+
+}
+
+
 export const UserServices = {
   registerUserIntoDB,
   getAllUsersFromDB,
@@ -266,4 +372,5 @@ export const UserServices = {
   getSpecificUserFromDB,
   updateUserStatusIntoDB,
   updateMyProfileIntoDB,
+  updateLocationIntoDB
 };

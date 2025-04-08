@@ -3,11 +3,14 @@ import { bookingController } from "./booking.Controller";
 import validateRequest from "../../middlewares/validateRequest";
 import { bookingValidation } from "./booking.Validation";
 
+import { UserRoleEnum } from "@prisma/client";
+import auth from "../../middlewares/auth";
+
 const route = Router()
 
 route.post("/create", validateRequest(bookingValidation), bookingController.createBookingController)
 
-route.get("/users", bookingController.getBookingForUsersController)
-route.get("/owners", bookingController.getBookingForOwnersController)
+route.get("/users", auth(UserRoleEnum.CUSTOMER), bookingController.getBookingForUsersController)
+route.get("/owners", auth(UserRoleEnum.OWNER), bookingController.getBookingForOwnersController)
 
 export const bookingRoutes = route

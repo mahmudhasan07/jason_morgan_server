@@ -1,0 +1,211 @@
+import { PrismaClient } from "@prisma/client";
+import { stripe } from "../../utils/stripe";
+import ApiError from "../../errors/ApiError";
+import httpStatus from "http-status";
+import { StripeServices } from "../payment/payment.service";
+
+const prisma = new PrismaClient();
+
+const createServiceIntoDB = async (file: any, body: any, id: string) => {
+
+    const existingUser = await prisma.user.findUnique({
+        where: {
+            id
+        }
+    })
+
+    if (!existingUser) {
+        throw new ApiError(httpStatus.NOT_FOUND, "User not found")
+    }
+
+    if (existingUser?.accountId === null && existingUser?.email) {
+        const stripeAccount = await stripe.accounts.create({
+            type: "express",
+            country: "US",
+            email: existingUser?.email,
+            metadata: {
+                userId: id,
+            },
+            capabilities: {
+                card_payments: { requested: true },
+                transfers: { requested: true },
+            },
+        });
+        
+
+        if (!stripeAccount || !stripeAccount.id) {
+            throw new ApiError(
+                httpStatus.INTERNAL_SERVER_ERROR,
+                "Failed to create a Stripe account"
+            );
+        }
+        let updateUser = await prisma.user.update({
+            where: {
+                id: id,
+            },
+            data: {
+                accountId: stripeAccount.id,
+            },
+        });
+
+
+        StripeServices.generateNewAccountLink(updateUser);
+
+
+        throw new ApiError(
+            httpStatus.EXPECTATION_FAILED,
+            "We sent you an onboarding URL. Please check your email."
+        );
+    } 
+    else if (existingUser?.accountId) {
+        const isAccount = await stripe.accounts.retrieve(
+            existingUser?.accountId as string
+        );
+
+        if (!isAccount.details_submitted || !isAccount.charges_enabled) {
+            await StripeServices.generateNewAccountLink(existingUser);
+            throw new ApiError(
+                httpStatus.EXPECTATION_FAILED,
+                "We sent you an onboarding URL. Please check your email."
+            );
+        }
+    }
+
+    const result = await prisma.service.create({
+
+        data: {
+            ...body,
+            userId: id,
+            image: file && file?.location
+        }
+    })
+
+    return result;
+}
+
+const getServiceFromDB = async (offer: string) => {
+
+    if (offer) {
+        const result = await prisma.service.findMany({
+            where: {
+                discountPrice: {
+                    gt: 0
+                }
+            },
+            include: {
+                userDetails: {
+                    select: {
+                        name: true,
+                        email: true,
+                        id: true
+
+                    }
+                }
+            }
+        })
+        return result
+    }
+
+    const result = await prisma.service.findMany();
+    return result
+}
+
+const getSingleServiceFromDB = async (id: string) => {
+
+    const result = await prisma.service.findUnique({
+        where: {
+            id
+        },
+        include: {
+            userDetails: {
+                select: {
+                    BusinessProfile: true
+                }
+            },
+            Review: true,
+        }
+
+    })
+
+    const totalReview = result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+    const data = { ...result, totalReview: totalReview, avgRating: totalReview / (result?.Review?.length || 1) }
+    return data
+}
+
+const getSearchServiceFromDB = async (service: string) => {
+    const result = await prisma.service.findMany({
+        where: {
+            name: {
+                contains: service,
+                mode: "insensitive"
+            }
+        },
+        select: {
+            name: true,
+            image: true,
+            price: true,
+            userDetails: {
+                select: {
+                    BusinessProfile: true
+                }
+            },
+            Review: true
+        }
+    })
+
+    const searchResult = result?.map((service) => {
+
+        const location = service?.userDetails?.BusinessProfile && service?.userDetails?.BusinessProfile.businessAddress
+        const averageRating = service?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+
+        return { ...service, location, averageRating }
+
+    })
+
+    return searchResult
+}
+
+
+const updateServiceIntoDB = async (file: any, body: any, id: string) => {
+
+    const findSingle = await prisma.service.findUnique({
+        where: {
+            id
+        }
+    })
+
+    const result = await prisma.service.update({
+        where: {
+            id
+        },
+        data: {
+            ...body,
+            image: file && file?.location || findSingle?.image
+        }
+    })
+
+    return result;
+}
+
+const deleteServiceFromDB = async (id: string) => {
+
+    const result = await prisma.service.delete({
+        where: {
+            id
+        }
+    })
+
+    return result;
+}
+
+const getMyServiceFromDB = (id: string) => {
+    const result = prisma.service.findMany({
+        where: {
+            userId: id
+        }
+    })
+    return result;
+}
+
+
+export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB }

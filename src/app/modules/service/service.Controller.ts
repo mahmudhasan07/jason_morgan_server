@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import catchAsync from "../../utils/catchAsync";
-import { serviceService } from "./addService.Service";
+import { serviceService } from "./service.Service";
 import sendResponse from "../../utils/sendResponse";
 import { StatusCodes } from "http-status-codes";
 import { decode } from "jsonwebtoken";
@@ -30,6 +30,7 @@ const getSingleServiceController = catchAsync(async (req: Request, res: Response
 
 const getServiceSearchController = catchAsync(async (req: Request, res: Response) => {
     const service = req?.query?.service as string
+
     const result = await serviceService.getSearchServiceFromDB(service)
     sendResponse(res, { statusCode: StatusCodes.OK, message: "Service services", data: result });
 })

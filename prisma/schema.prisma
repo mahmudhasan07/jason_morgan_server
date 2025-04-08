@@ -8,27 +8,30 @@ datasource db {
 }
 
 model User {
-  id              String            @id @default(auto()) @map("_id") @db.ObjectId
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
   name            String?
-  email           String?           @unique
+  email           String?          @unique
   password        String?
   customerId      String?
   image           String?
   accountId       String?
   fcmToken        String?
-  role            UserRoleEnum      @default(CUSTOMER)
-  status          UserStatus        @default(ACTIVATE)
-  isDeleted       Boolean           @default(false)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  BusinessProfile BusinessProfile[]
+  latitude        Float?
+  longitude       Float?
+  role            UserRoleEnum     @default(CUSTOMER)
+  status          UserStatus       @default(INACTIVATE)
+  isDeleted       Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  BusinessProfile BusinessProfile?
   Booking         Booking[]
   Service         Service[]
   CustomerForm    CustomerForm[]
   Review          Review[]
-  Reminder        Reminder[]
-  notifications   Notifications[]   @relation("Notifications")
-  sender          Notifications[]   @relation("SenderNotifications")
+
+  notifications Notifications[] @relation("Notifications")
+  sender        Notifications[] @relation("SenderNotifications")
+  Payment       Payment[]
 
   @@map("users")
 }
@@ -50,16 +53,18 @@ model Notifications {
 
 model BusinessProfile {
   id                String              @id @default(auto()) @map("_id") @db.ObjectId
-  userId            String              @db.ObjectId
+  userId            String              @unique @db.ObjectId
   businessName      String
   businessAddress   String
   startDay          String
   endDay            String
   startTime         String
   endTime           String
+  latitude          Float?
+  longitude         Float?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
-  userDetails       User                @relation(fields: [userId], references: [id])
+  userDetails       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   BusinessAgreement BusinessAgreement[]
 
   @@map("business_profiles")
@@ -77,19 +82,21 @@ model Otp {
 }
 
 model Booking {
-  id             String         @id @default(auto()) @map("_id") @db.ObjectId
-  userId         String?        @db.ObjectId
-  serviceUserId  String         @db.ObjectId
-  serviceId      String         @db.ObjectId
-  bookingDate    String
-  bookingTime    String
-  status         BookingStatus? @default(PENDING)
-  isPaymentDone  Boolean        @default(false)
-  userDetails    User?          @relation(fields: [userId], references: [id])
-  serviceDetails Service        @relation(fields: [serviceId], references: [id])
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  CustomerForm   CustomerForm[]
+  id              String         @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String?        @db.ObjectId
+  serviceUserId   String         @db.ObjectId
+  serviceId       String         @db.ObjectId
+  bookingDate     String
+  bookingTime     String
+  paymentIntentId String?
+  isPaid          Boolean?
+  status          BookingStatus? @default(PENDING)
+  isPaymentDone   Boolean        @default(false)
+  userDetails     User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceDetails  Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  CustomerForm    CustomerForm[]
 }
 
 model Service {
@@ -103,11 +110,29 @@ model Service {
   status        Boolean   @default(true)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  userDetails   User?     @relation(fields: [userId], references: [id])
+  userDetails   User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
   Booking       Booking[]
   Review        Review[]
 
   @@map("services")
+}
+
+model Payment {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  paymentIntentId String?
+  userId          String?  @db.ObjectId
+  amount          Float?
+  customerId      String?
+  bookingId       String?  @db.ObjectId
+  paymentMethodId String?
+  paymentDate     DateTime
+  isTransfer      Boolean  @default(false)
+  invoiceUrl      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  User            User?    @relation(fields: [userId], references: [id])
+
+  @@map("payments")
 }
 
 model CustomerForm {
@@ -124,8 +149,8 @@ model CustomerForm {
   postalCode      Int
   medicalHistory  Json[]
   clientSignature String?
-  userDetails     User?    @relation(fields: [userId], references: [id])
-  bookingDetails  Booking  @relation(fields: [bookingId], references: [id])
+  userDetails     User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingDetails  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -138,7 +163,7 @@ model BusinessAgreement {
   businessId        String?          @db.ObjectId
   agreement         Json[]
   medicalDisclosure Json[]
-  businessDetails   BusinessProfile? @relation(fields: [businessId], references: [id])
+  businessDetails   BusinessProfile? @relation(fields: [businessId], references: [id], onDelete: Cascade)
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
@@ -151,24 +176,12 @@ model Review {
   serviceId      String   @db.ObjectId
   rating         Int
   review         String
-  userDetails    User     @relation(fields: [userId], references: [id])
-  serviceDetails Service  @relation(fields: [serviceId], references: [id])
+  userDetails    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceDetails Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   @@map("reviews")
-}
-
-model Reminder {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId      String   @db.ObjectId
-  title       String
-  description String
-  userDetails User     @relation(fields: [userId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("reminders")
 }
 
 enum UserRoleEnum {
@@ -187,9 +200,6 @@ enum UserStatus {
 enum BookingStatus {
   PENDING
   COMPLETED
-  // ACCEPTED
-  // REJECTED
-  // CANCELLED
 }
 
 enum MedicalHistory {
