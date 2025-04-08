@@ -38,7 +38,6 @@ const getAllUsers = catchAsync(async (req: Request, res: Response) => {
 
 const getMyProfile = catchAsync(async (req: Request, res: Response) => {
   const id = req.user.id;
-  console.log(id, "id asse");
   
   const result = await UserServices.getMyProfileFromDB(id);
 
