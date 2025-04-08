@@ -16,15 +16,17 @@ const auth = (...roles: UserRoleEnum[]) => {
     try {
       const token = req.headers.authorization;
 
+      // console.log(token, "token");
+      
+
       if (!token) {
         throw new ApiError(httpStatus.UNAUTHORIZED, "You are not authorized!");
       }
 
       const verifiedUser = jwtHelpers.verifyToken(
-        token,
-        config.jwt.access_secret as Secret
+        token
       );
-
+      
       if (!verifiedUser?.email) {
         throw new ApiError(httpStatus.UNAUTHORIZED, "You are not authorized!");
       }
@@ -73,8 +75,7 @@ export const checkOTP = async (
 
 
     const verifiedUser = jwtHelpers.verifyToken(
-      token,
-      config.jwt.access_secret as Secret
+      token
     );
 
     console.log(verifiedUser);
@@ -124,7 +125,6 @@ export const optionalAuth = (...roles: string[]) => {
 
       const verifiedUser = jwtHelpers.verifyToken(
         token,
-        config.jwt.access_secret as Secret
       );
 
       if (!verifiedUser?.email) {

@@ -19,6 +19,8 @@ const registerUserIntoDB = async (payload: any) => {
     password: hashedPassword,
   };
 
+  
+
 
 
   const existingUser = await prisma.user.findUnique({

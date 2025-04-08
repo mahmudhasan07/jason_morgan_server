@@ -9,6 +9,7 @@ import ApiError from "../../errors/ApiError";
 import sentEmailUtility from "../../utils/sentEmailUtility";
 import jwt from "jsonwebtoken";
 import sendOtpEmail from "./auth.utils";
+import { jwtHelpers } from "../../helpers/jwtHelpers";
 
 const loginUserFromDB = async (payload: {
   email: string;
@@ -41,13 +42,6 @@ const loginUserFromDB = async (payload: {
     throw new ApiError(httpStatus.BAD_REQUEST, "This user is deleted!");
   }
 
-  // Generate a one-time password (OTP) and send it to the user's email
-  const otp = Math.floor(100000 + Math.random() * 900000);
-  await prisma.otp.upsert({
-    where: { id: userData.id },
-    update: { otp },
-    create: { email: payload.email, otp },
-  });
 
   // Check if the password is correct
   const isCorrectPassword = await bcrypt.compare(
@@ -65,16 +59,10 @@ const loginUserFromDB = async (payload: {
       data: { fcmToken: payload.fcmToken },
     });
   }
+
+  const details = { id: userData.id, email: userData.email, role: userData.role };
   // Generate an access token
-  const accessToken = generateToken(
-    {
-      id: userData.id,
-      email: userData.email as string,
-      role: userData.role,
-    },
-    config.jwt.access_secret as Secret,
-    config.jwt.access_expires_in as string
-  );
+  const accessToken = jwtHelpers.generateToken(details, { expiresIn: "24 hr" })
 
   // Return user details and access token
   return {
@@ -82,7 +70,7 @@ const loginUserFromDB = async (payload: {
     name: userData.name,
     email: userData.email,
     role: userData.role,
-    image: userData?.image ,
+    image: userData?.image,
     status: userData.status,
     accessToken: accessToken,
   };
@@ -167,7 +155,12 @@ const forgotPassword = async (payload: { email: string }) => {
       },
     });
   }
+
+
 };
+
+
+          
 
 const verifyOtp = async (payload: { email: string; otp: number }) => {
   // Check if the user exists

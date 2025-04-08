@@ -10,6 +10,7 @@ export default {
   bcrypt_salt_rounds: process.env.BCRYPT_SALT_ROUNDS,
   node_mailer_user: process.env.NODE_MAILER_USER,
   node_mailer_pass: process.env.NODE_MAILER_PASS,
+  secretToken : process.env.TOKEN_SECRET,
   jwt: {
     access_secret: process.env.JWT_ACCESS_SECRET,
     access_expires_in: process.env.JWT_ACCESS_EXPIRES_IN,
