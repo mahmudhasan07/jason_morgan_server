@@ -10,6 +10,7 @@ const route = Router()
 route.post("/create", auth(UserRoleEnum.OWNER), validateRequest(businessProfileValidation), businessProfileController.createBusinessProfileController)
 
 route.get("/", businessProfileController.getBusinessProfileController)
+route.get("/my-business", auth(UserRoleEnum.OWNER), businessProfileController.getMyBusinessProfileController)
 route.get("/single/:id", businessProfileController.getSingleBusinessProfileController)
 route.put("/:id", auth(UserRoleEnum.OWNER), validateRequest(businessProfileValidation), businessProfileController.updateBusinessProfileController)
 route.delete("/:id", auth(UserRoleEnum.OWNER), businessProfileController.deleteBusinessProfileController)

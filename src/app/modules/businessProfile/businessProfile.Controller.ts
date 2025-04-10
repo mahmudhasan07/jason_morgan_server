@@ -17,6 +17,12 @@ const getBusinessProfileController = catchAsync(async (req: Request, res: Respon
     sendResponse(res, { statusCode: StatusCodes.OK, message: "All Business Profiles", data: result });
 })
 
+const getMyBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
+    const { id } = req.user
+    const result = await businessProfileService.getMyBusinessProfileFromDB(id);
+    sendResponse(res, { statusCode: StatusCodes.OK, message: "My Business Profile", data: result });
+})
+
 const getSingleBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
     const id = req.params.id;
     const result = await businessProfileService.getSingleBusinessProfile(id);
@@ -36,4 +42,4 @@ const deleteBusinessProfileController = catchAsync(async (req: Request, res: Res
     sendResponse(res, { statusCode: StatusCodes.OK, message: "Business Profile deleted successfully", data: result });
 })
 
-export const businessProfileController = { createBusinessProfileController, getBusinessProfileController, getSingleBusinessProfileController, updateBusinessProfileController, deleteBusinessProfileController };
+export const businessProfileController = { createBusinessProfileController, getBusinessProfileController, getSingleBusinessProfileController, updateBusinessProfileController, deleteBusinessProfileController , getMyBusinessProfileController};

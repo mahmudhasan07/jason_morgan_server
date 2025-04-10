@@ -14,6 +14,15 @@ const createBusinessProfile = async (payload: BusinessProfile, id : string) => {
     return result;
 }
 
+const getMyBusinessProfileFromDB = async (id: string) => {
+    const result = await prisma.businessProfile.findFirst({
+        where: {
+            userId: id
+        }
+    })
+    return result
+}
+
 const getBusinessProfile = async () => {
     const result = await prisma.businessProfile.findMany();
     return result;
@@ -50,4 +59,4 @@ const deleteBusinessProfile = async (id: string) => {
 }
 
 
-export const businessProfileService = { createBusinessProfile, getBusinessProfile, getSingleBusinessProfile, updateBusinessProfile, deleteBusinessProfile };
+export const businessProfileService = { createBusinessProfile, getBusinessProfile, getSingleBusinessProfile, updateBusinessProfile, deleteBusinessProfile, getMyBusinessProfileFromDB };

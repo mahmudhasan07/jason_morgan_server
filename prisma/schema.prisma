@@ -56,6 +56,7 @@ model BusinessProfile {
   userId            String              @unique @db.ObjectId
   businessName      String
   businessAddress   String
+  details           String
   startDay          String
   endDay            String
   startTime         String

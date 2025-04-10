@@ -14,6 +14,7 @@ const createServiceIntoDB = async (file: any, body: any, id: string) => {
         }
     })
 
+
     if (!existingUser) {
         throw new ApiError(httpStatus.NOT_FOUND, "User not found")
     }
@@ -31,7 +32,7 @@ const createServiceIntoDB = async (file: any, body: any, id: string) => {
                 transfers: { requested: true },
             },
         });
-        
+
 
         if (!stripeAccount || !stripeAccount.id) {
             throw new ApiError(
@@ -56,20 +57,24 @@ const createServiceIntoDB = async (file: any, body: any, id: string) => {
             httpStatus.EXPECTATION_FAILED,
             "We sent you an onboarding URL. Please check your email."
         );
-    } 
+    }
     else if (existingUser?.accountId) {
         const isAccount = await stripe.accounts.retrieve(
             existingUser?.accountId as string
         );
 
+        console.log(isAccount?.details_submitted, isAccount?.charges_enabled, "isAccount");
+
+
         if (!isAccount.details_submitted || !isAccount.charges_enabled) {
             await StripeServices.generateNewAccountLink(existingUser);
             throw new ApiError(
                 httpStatus.EXPECTATION_FAILED,
-                "We sent you an onboarding URL. Please check your email."
+                "We sent you an onboarding URL, Please check your email. If you face any issues, please contact support."
             );
         }
     }
+
 
     const result = await prisma.service.create({
 
