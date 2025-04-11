@@ -228,7 +228,7 @@ const verifyOtp = async (payload: { email: string; otp: number }) => {
 
 
 
-const changePassword = async (payload: any) => {
+const resetPassword  = async (payload: any) => {
   console.log(parseInt(config.bcrypt_salt_rounds as any));
 
   const decodedToken: any = jwt.verify(
@@ -294,7 +294,7 @@ const resendOtp = async (email: string) => {
 
   return;
 };
-const resetPassword = async (userId: string, oldPassword: string, newPassword: string) => {
+const changePassword = async (userId: string, oldPassword: string, newPassword: string) => {
   console.log("Reset password called", userId, oldPassword, newPassword);
 
   const user = await prisma.user.findUnique({

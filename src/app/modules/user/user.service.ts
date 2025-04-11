@@ -12,6 +12,7 @@ import { paginationHelper } from "../../../helpers/paginationHelper";
 import fs from "fs";
 import path from "path";
 import sentEmailUtility from "../../utils/sentEmailUtility";
+import { getImageUrl } from "../../helpers/fileUploader";
 
 
 const otpFn = async (payload: any) => {
@@ -251,62 +252,37 @@ const updateMyProfileIntoDB = async (
   id: string,
   payload: any,
   file: any,
-  protocol: string,
-  host: any
 ) => {
-  if (!id) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "User ID is required");
-  }
 
-  // Check if user exists
-  const existingUser = await prisma.user.findUnique({
-    where: { id },
-  });
+  const image = file && getImageUrl(file)
 
-  if (!existingUser) {
-    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
-  }
-
-  // Check if there is an existing image and delete it from the file system
-  if (existingUser.image) {
-    const filename = existingUser.image.split("/uploads/")[1]; // Extract the filename from the URL (this part should match the file path)
-    const imagePath = path.join(process.cwd(), "uploads", filename);
-
-    try {
-      // Check if the image exists on the file system
-      if (fs.existsSync(imagePath)) {
-        fs.unlinkSync(imagePath); // Remove the existing image file from the server
-        console.log("Deleted the existing image:", imagePath);
-      } else {
-        console.log("Image not found, skipping deletion.");
+  try {
+    const result = await prisma.user.update({
+      where: {
+        id
+      }, 
+      data: {
+        ...payload,
+        image: image ?? undefined,
       }
-    } catch (err) {
-      console.error("Error deleting existing image:", err);
-    }
-  }
-  // Prepare the updated data object
-  const updatedData = {
-    ...payload,
-    image: file
-      ? `${protocol}://${host}/uploads/${file.filename}`
-      : existingUser.image, // Update the image if provided
-  };
+    })
 
-  const result = await prisma.user.update({
-    where: {
-      id: id,
-    },
-    data: updatedData,
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      image: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-  return result;
+    const updateDetails = {
+      id: result.id,
+      name: result.name,
+      email: result.email,
+      image: image,
+      role: result.role,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
+    }
+
+    return updateDetails
+
+  } catch (error) {
+    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, "User is not found");
+  }
+
 };
 
 const updateUserStatusIntoDB = async (id: string, status: UserStatus) => {

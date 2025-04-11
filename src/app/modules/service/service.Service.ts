@@ -3,16 +3,28 @@ import { stripe } from "../../utils/stripe";
 import ApiError from "../../errors/ApiError";
 import httpStatus from "http-status";
 import { StripeServices } from "../payment/payment.service";
+import { getImageUrl } from "../../helpers/fileUploader";
 
 const prisma = new PrismaClient();
 
 const createServiceIntoDB = async (file: any, body: any, id: string) => {
 
+
+    const imageUrl = file && getImageUrl(file)
+
     const existingUser = await prisma.user.findUnique({
         where: {
             id
+        },
+        include: {
+            BusinessProfile: {
+                select: {
+                    id: true,
+                }
+            }
         }
     })
+
 
     if (!existingUser) {
         throw new ApiError(httpStatus.NOT_FOUND, "User not found")
@@ -31,7 +43,7 @@ const createServiceIntoDB = async (file: any, body: any, id: string) => {
                 transfers: { requested: true },
             },
         });
-        
+
 
         if (!stripeAccount || !stripeAccount.id) {
             throw new ApiError(
@@ -56,27 +68,31 @@ const createServiceIntoDB = async (file: any, body: any, id: string) => {
             httpStatus.EXPECTATION_FAILED,
             "We sent you an onboarding URL. Please check your email."
         );
-    } 
+    }
     else if (existingUser?.accountId) {
         const isAccount = await stripe.accounts.retrieve(
             existingUser?.accountId as string
         );
 
+        console.log(isAccount?.details_submitted, isAccount?.charges_enabled, "isAccount");
+
+
         if (!isAccount.details_submitted || !isAccount.charges_enabled) {
             await StripeServices.generateNewAccountLink(existingUser);
             throw new ApiError(
                 httpStatus.EXPECTATION_FAILED,
-                "We sent you an onboarding URL. Please check your email."
+                "We sent you an onboarding URL, Please check your email. If you face any issues, please contact support."
             );
         }
     }
+
 
     const result = await prisma.service.create({
 
         data: {
             ...body,
-            userId: id,
-            image: file && file?.location
+            businessId: existingUser?.BusinessProfile?.id,
+            image: imageUrl,
         }
     })
 
@@ -93,12 +109,9 @@ const getServiceFromDB = async (offer: string) => {
                 }
             },
             include: {
-                userDetails: {
+                businessDetails: {
                     select: {
-                        name: true,
-                        email: true,
-                        id: true
-
+                        businessName: true
                     }
                 }
             }
@@ -116,20 +129,12 @@ const getSingleServiceFromDB = async (id: string) => {
         where: {
             id
         },
-        include: {
-            userDetails: {
-                select: {
-                    BusinessProfile: true
-                }
-            },
-            Review: true,
-        }
 
     })
 
-    const totalReview = result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
-    const data = { ...result, totalReview: totalReview, avgRating: totalReview / (result?.Review?.length || 1) }
-    return data
+    // const totalReview = result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+    // const data = { ...result, totalReview: totalReview,  }
+    return result
 }
 
 const getSearchServiceFromDB = async (service: string) => {
@@ -144,21 +149,16 @@ const getSearchServiceFromDB = async (service: string) => {
             name: true,
             image: true,
             price: true,
-            userDetails: {
-                select: {
-                    BusinessProfile: true
-                }
-            },
-            Review: true
+            businessDetails: true
         }
     })
 
     const searchResult = result?.map((service) => {
 
-        const location = service?.userDetails?.BusinessProfile && service?.userDetails?.BusinessProfile.businessAddress
-        const averageRating = service?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+        const location = service?.businessDetails && service?.businessDetails.businessAddress
+        // const averageRating = service?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
 
-        return { ...service, location, averageRating }
+        return { ...service, location }
 
     })
 
@@ -168,11 +168,7 @@ const getSearchServiceFromDB = async (service: string) => {
 
 const updateServiceIntoDB = async (file: any, body: any, id: string) => {
 
-    const findSingle = await prisma.service.findUnique({
-        where: {
-            id
-        }
-    })
+const imageUrl = file && getImageUrl(file)
 
     const result = await prisma.service.update({
         where: {
@@ -180,7 +176,7 @@ const updateServiceIntoDB = async (file: any, body: any, id: string) => {
         },
         data: {
             ...body,
-            image: file && file?.location || findSingle?.image
+            image: imageUrl ?? undefined
         }
     })
 
@@ -201,7 +197,9 @@ const deleteServiceFromDB = async (id: string) => {
 const getMyServiceFromDB = (id: string) => {
     const result = prisma.service.findMany({
         where: {
-            userId: id
+            businessDetails: {
+                id: id
+            }
         }
     })
     return result;

@@ -3,6 +3,7 @@ import { PrismaClient } from "@prisma/client";
 
 interface IReview {
     serviceId: string
+    businessId: string
     rating: number
     review: string
 }

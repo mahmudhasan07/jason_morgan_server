@@ -25,7 +25,6 @@ model User {
   updatedAt       DateTime         @updatedAt
   BusinessProfile BusinessProfile?
   Booking         Booking[]
-  Service         Service[]
   CustomerForm    CustomerForm[]
   Review          Review[]
 
@@ -56,7 +55,9 @@ model BusinessProfile {
   userId            String              @unique @db.ObjectId
   businessName      String
   businessAddress   String
+  details           String              @default("")
   startDay          String
+  image             String?
   endDay            String
   startTime         String
   endTime           String
@@ -66,6 +67,8 @@ model BusinessProfile {
   updatedAt         DateTime            @updatedAt
   userDetails       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   BusinessAgreement BusinessAgreement[]
+  Review            Review[]
+  Service           Service[]
 
   @@map("business_profiles")
 }
@@ -79,6 +82,24 @@ model Otp {
   updatedAt DateTime  @updatedAt
 
   @@map("otps")
+}
+
+model Service {
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  businessId      String          @db.ObjectId
+  name            String
+  description     String
+  price           Float
+  image           String?
+  discountPrice   Float?          @default(0)
+  status          Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  businessDetails BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  Booking         Booking[]
+  Review          Review[]
+
+  @@map("services")
 }
 
 model Booking {
@@ -97,24 +118,6 @@ model Booking {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   CustomerForm    CustomerForm[]
-}
-
-model Service {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId
-  userId        String?   @db.ObjectId
-  name          String
-  description   String
-  price         Float
-  image         String?
-  discountPrice Float?    @default(0)
-  status        Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  userDetails   User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  Booking       Booking[]
-  Review        Review[]
-
-  @@map("services")
 }
 
 model Payment {
@@ -171,15 +174,17 @@ model BusinessAgreement {
 }
 
 model Review {
-  id             String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId         String   @db.ObjectId
-  serviceId      String   @db.ObjectId
-  rating         Int
-  review         String
-  userDetails    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  serviceDetails Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String          @db.ObjectId
+  serviceId       String          @db.ObjectId
+  businessId      String          @db.ObjectId
+  rating          Int
+  review          String
+  userDetails     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceDetails  Service         @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  businessProfile BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
   @@map("reviews")
 }

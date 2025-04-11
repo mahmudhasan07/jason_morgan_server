@@ -25,7 +25,7 @@ const usersDetailsFormDB = async (id: string) => {
             BusinessProfile: true,
             Service: {
                 include: {
-                    Review: true
+                   
                 }
             },
         }

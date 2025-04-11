@@ -26,9 +26,12 @@ const globalErrorHandler = (
     errorDetails = simplifiedError?.errorDetails || {};
   } else if (err?.code === 'P2002') {
     // Handle Prisma Duplicate entity error
+    const target = err.meta?.target;
+    const targetStr = Array.isArray(target) ? target.join(', ') : String(target);
+
     statusCode = 409;
-    message = `Duplicate entity on the fields: ${err.meta?.target?.join(', ')}`;
-    errorDetails = { code: err.code, target: err.meta?.target };
+    message = `Duplicate entity on the fields: ${targetStr}`;
+    errorDetails = { code: err.code, target: target };
   } else if (err?.code === 'P2003') {
     // Handle Prisma Foreign Key constraint error
     statusCode = 400;
@@ -46,9 +49,8 @@ const globalErrorHandler = (
   } else if (err?.code === 'P2025') {
     // Handle Prisma Record not found error
     statusCode = 404;
-    message = `Record not found: ${
-      err.meta?.cause || 'No matching record found for the given criteria.'
-    }`;
+    message = `Record not found: ${err.meta?.cause || 'No matching record found for the given criteria.'
+      }`;
     errorDetails = { code: err.code, cause: err.meta?.cause };
   } else if (err instanceof PrismaClientValidationError) {
     // Handle Prisma Validation errors

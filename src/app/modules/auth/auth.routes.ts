@@ -27,11 +27,11 @@ router.post(
 router.post(
   "/reset-password",
   validateRequest(authValidation.changePassword),
-  AuthControllers.changePassword
+  AuthControllers.resetPassword
 );
 
 router.post('/resend-otp', AuthControllers.resendOtp);
 
-router.post('/change-password', auth("ADMIN", "CUSTOMER", "OWNER"), AuthControllers.resetPassword);
+router.post('/change-password', auth("ADMIN", "CUSTOMER", "OWNER"), AuthControllers.changePassword);
 
 export const AuthRouters = router;

@@ -1,17 +1,30 @@
 import { BusinessProfile, PrismaClient } from "@prisma/client";
+import { getImageUrl } from "../../helpers/fileUploader";
 
 const prisma = new PrismaClient();
 
-const createBusinessProfile = async (payload: BusinessProfile, id : string) => {
+const createBusinessProfile = async (payload: BusinessProfile, id: string, file: any) => {
+
+    const image = file && getImageUrl(file)
 
     const result = await prisma.businessProfile.create({
         data: {
             ...payload,
-            userId : id
+            image: image ?? undefined,
+            userId: id
         }
     })
 
     return result;
+}
+
+const getMyBusinessProfileFromDB = async (id: string) => {
+    const result = await prisma.businessProfile.findFirst({
+        where: {
+            userId: id
+        }
+    })
+    return result
 }
 
 const getBusinessProfile = async () => {
@@ -20,21 +33,32 @@ const getBusinessProfile = async () => {
 }
 
 const getSingleBusinessProfile = async (id: string) => {
+
     const result = await prisma.businessProfile.findUnique({
         where: {
             id
+        },
+        include: {
+            Review: true,
+            Service: true
         }
     })
-    return result
+
+    const averageReview = result?.Review && result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0) / parseInt(result?.Review.length.toString()) || 1
+
+    return { ...result, averageReview }
 }
 
-const updateBusinessProfile = async (payload: BusinessProfile, id: string) => {
+const updateBusinessProfile = async (payload: BusinessProfile, id: string, file: any) => {
+
+    const image = file && getImageUrl(file)
     const result = await prisma.businessProfile.update({
         where: {
             id
         },
         data: {
-            ...payload
+            ...payload,
+            image: image ?? undefined,
         }
     })
     return result
@@ -50,4 +74,4 @@ const deleteBusinessProfile = async (id: string) => {
 }
 
 
-export const businessProfileService = { createBusinessProfile, getBusinessProfile, getSingleBusinessProfile, updateBusinessProfile, deleteBusinessProfile };
+export const businessProfileService = { createBusinessProfile, getBusinessProfile, getSingleBusinessProfile, updateBusinessProfile, deleteBusinessProfile, getMyBusinessProfileFromDB };
