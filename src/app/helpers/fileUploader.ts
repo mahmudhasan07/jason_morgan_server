@@ -71,6 +71,7 @@ const upload = multer({ storage: s3Storage });
 const serviceImage = upload.single("serviceImage");
 const uploadProfileImage = upload.single("profileImage")
 const customerFormImage = upload.single("customerFormImage");
+const businessProfileImage = upload.single("businessProfileImage");
 const uploadProductImages = upload.array("productImages");
 
 // Multiple image uploads
@@ -80,6 +81,16 @@ export const fileUploader = {
   serviceImage,
   uploadProductImages,
   customerFormImage,
-  uploadProfileImage
+  uploadProfileImage,
+  businessProfileImage
 
 };
+
+
+export const getImageUrl = (file : any) => {
+  let image = file?.location;
+  if (!image || !image.startsWith('http')) {
+    image = `https://${process.env.DO_SPACE_BUCKET}.nyc3.digitaloceanspaces.com/${file.key}`;
+  }
+  return image;
+}

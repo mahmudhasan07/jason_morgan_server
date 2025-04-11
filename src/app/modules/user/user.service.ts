@@ -12,6 +12,7 @@ import { paginationHelper } from "../../../helpers/paginationHelper";
 import fs from "fs";
 import path from "path";
 import sentEmailUtility from "../../utils/sentEmailUtility";
+import { getImageUrl } from "../../helpers/fileUploader";
 
 
 const otpFn = async (payload: any) => {
@@ -253,16 +254,13 @@ const updateMyProfileIntoDB = async (
   file: any,
 ) => {
 
-  let image = file?.location;
-  if (!image || !image.startsWith('http')) {
-    image = `https://${process.env.DO_SPACE_BUCKET}.nyc3.digitaloceanspaces.com/${file.key}`;
-  }
+  const image = file && getImageUrl(file)
 
   try {
     const result = await prisma.user.update({
       where: {
         id
-      },
+      }, 
       data: {
         ...payload,
         image: image ?? undefined,

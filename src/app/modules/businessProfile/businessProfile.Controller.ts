@@ -8,7 +8,8 @@ import { StatusCodes } from "http-status-codes";
 const createBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
     const body = req.body;
     const { id } = req.user
-    const result = await businessProfileService.createBusinessProfile(body, id);
+    const file = req.file as any;
+    const result = await businessProfileService.createBusinessProfile(body, id, file);
     sendResponse(res, { statusCode: StatusCodes.CREATED, message: "Business Profile created successfully", data: result });
 })
 
@@ -32,7 +33,8 @@ const getSingleBusinessProfileController = catchAsync(async (req: Request, res: 
 const updateBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
     const body = req.body;
     const id = req.params.id;
-    const result = await businessProfileService.updateBusinessProfile(body, id);
+    const file = req.file as any;
+    const result = await businessProfileService.updateBusinessProfile(body, id, file);
     sendResponse(res, { statusCode: StatusCodes.OK, message: "Business Profile updated successfully", data: result });
 })
 

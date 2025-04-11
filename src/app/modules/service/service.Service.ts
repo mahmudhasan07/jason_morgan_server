@@ -127,14 +127,13 @@ const getSingleServiceFromDB = async (id: string) => {
                     BusinessProfile: true
                 }
             },
-            Review: true,
         }
 
     })
 
-    const totalReview = result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
-    const data = { ...result, totalReview: totalReview, avgRating: totalReview / (result?.Review?.length || 1) }
-    return data
+    // const totalReview = result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+    // const data = { ...result, totalReview: totalReview,  }
+    return result
 }
 
 const getSearchServiceFromDB = async (service: string) => {
@@ -154,19 +153,18 @@ const getSearchServiceFromDB = async (service: string) => {
                     BusinessProfile: true
                 }
             },
-            Review: true
         }
     })
 
     const searchResult = result?.map((service) => {
 
         const location = service?.userDetails?.BusinessProfile && service?.userDetails?.BusinessProfile.businessAddress
-        const averageRating = service?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+        // const averageRating = service?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
 
-        return { ...service, location, averageRating }
-
+        return { ...service, location }
+ 
     })
-
+ 
     return searchResult
 }
 

@@ -1,13 +1,17 @@
 import { BusinessProfile, PrismaClient } from "@prisma/client";
+import { getImageUrl } from "../../helpers/fileUploader";
 
 const prisma = new PrismaClient();
 
-const createBusinessProfile = async (payload: BusinessProfile, id : string) => {
+const createBusinessProfile = async (payload: BusinessProfile, id: string, file: any) => {
+
+    const image = file && getImageUrl(file)
 
     const result = await prisma.businessProfile.create({
         data: {
             ...payload,
-            userId : id
+            image: image ?? undefined,
+            userId: id
         }
     })
 
@@ -29,21 +33,31 @@ const getBusinessProfile = async () => {
 }
 
 const getSingleBusinessProfile = async (id: string) => {
+
     const result = await prisma.businessProfile.findUnique({
         where: {
             id
+        },
+        include: {
+            Review: true,
+            Service: true
         }
     })
+
+
     return result
 }
 
-const updateBusinessProfile = async (payload: BusinessProfile, id: string) => {
+const updateBusinessProfile = async (payload: BusinessProfile, id: string, file: any) => {
+
+    const image = file && getImageUrl(file)
     const result = await prisma.businessProfile.update({
         where: {
             id
         },
         data: {
-            ...payload
+            ...payload,
+            image: image ?? undefined,
         }
     })
     return result
