@@ -26,6 +26,7 @@ const getMyBusinessProfileController = catchAsync(async (req: Request, res: Resp
 
 const getSingleBusinessProfileController = catchAsync(async (req: Request, res: Response) => {
     const id = req.params.id;
+    
     const result = await businessProfileService.getSingleBusinessProfile(id);
     sendResponse(res, { statusCode: StatusCodes.OK, message: "Single Business Profile", data: result });
 })

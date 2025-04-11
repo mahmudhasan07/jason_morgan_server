@@ -3,14 +3,25 @@ import { stripe } from "../../utils/stripe";
 import ApiError from "../../errors/ApiError";
 import httpStatus from "http-status";
 import { StripeServices } from "../payment/payment.service";
+import { getImageUrl } from "../../helpers/fileUploader";
 
 const prisma = new PrismaClient();
 
 const createServiceIntoDB = async (file: any, body: any, id: string) => {
 
+
+    const imageUrl = file && getImageUrl(file)
+
     const existingUser = await prisma.user.findUnique({
         where: {
             id
+        },
+        include: {
+            BusinessProfile: {
+                select: {
+                    id: true,
+                }
+            }
         }
     })
 
@@ -80,8 +91,8 @@ const createServiceIntoDB = async (file: any, body: any, id: string) => {
 
         data: {
             ...body,
-            userId: id,
-            image: file && file?.location
+            businessId: existingUser?.BusinessProfile?.id,
+            image: imageUrl,
         }
     })
 
@@ -98,12 +109,9 @@ const getServiceFromDB = async (offer: string) => {
                 }
             },
             include: {
-                userDetails: {
+                businessDetails: {
                     select: {
-                        name: true,
-                        email: true,
-                        id: true
-
+                        businessName: true
                     }
                 }
             }
@@ -121,13 +129,6 @@ const getSingleServiceFromDB = async (id: string) => {
         where: {
             id
         },
-        include: {
-            userDetails: {
-                select: {
-                    BusinessProfile: true
-                }
-            },
-        }
 
     })
 
@@ -148,34 +149,26 @@ const getSearchServiceFromDB = async (service: string) => {
             name: true,
             image: true,
             price: true,
-            userDetails: {
-                select: {
-                    BusinessProfile: true
-                }
-            },
+            businessDetails: true
         }
     })
 
     const searchResult = result?.map((service) => {
 
-        const location = service?.userDetails?.BusinessProfile && service?.userDetails?.BusinessProfile.businessAddress
+        const location = service?.businessDetails && service?.businessDetails.businessAddress
         // const averageRating = service?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
 
         return { ...service, location }
- 
+
     })
- 
+
     return searchResult
 }
 
 
 const updateServiceIntoDB = async (file: any, body: any, id: string) => {
 
-    const findSingle = await prisma.service.findUnique({
-        where: {
-            id
-        }
-    })
+const imageUrl = file && getImageUrl(file)
 
     const result = await prisma.service.update({
         where: {
@@ -183,7 +176,7 @@ const updateServiceIntoDB = async (file: any, body: any, id: string) => {
         },
         data: {
             ...body,
-            image: file && file?.location || findSingle?.image
+            image: imageUrl ?? undefined
         }
     })
 
@@ -204,7 +197,9 @@ const deleteServiceFromDB = async (id: string) => {
 const getMyServiceFromDB = (id: string) => {
     const result = prisma.service.findMany({
         where: {
-            userId: id
+            businessDetails: {
+                id: id
+            }
         }
     })
     return result;

@@ -13,7 +13,7 @@ route.post("/create", auth(UserRoleEnum.OWNER), fileUploader.businessProfileImag
 
 route.get("/", businessProfileController.getBusinessProfileController)
 route.get("/my-business", auth(UserRoleEnum.OWNER), businessProfileController.getMyBusinessProfileController)
-route.get("/single/:id", businessProfileController.getSingleBusinessProfileController)
+route.get("/:id", businessProfileController.getSingleBusinessProfileController)
 route.put("/:id", auth(UserRoleEnum.OWNER), fileUploader.businessProfileImage, parseBodyData, validateRequest(businessProfileValidation), businessProfileController.updateBusinessProfileController)
 route.delete("/:id", auth(UserRoleEnum.OWNER), businessProfileController.deleteBusinessProfileController)
 

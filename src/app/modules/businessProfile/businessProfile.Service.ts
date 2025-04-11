@@ -44,8 +44,9 @@ const getSingleBusinessProfile = async (id: string) => {
         }
     })
 
+    const averageReview = result?.Review && result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0) / parseInt(result?.Review.length.toString()) || 1
 
-    return result
+    return { ...result, averageReview }
 }
 
 const updateBusinessProfile = async (payload: BusinessProfile, id: string, file: any) => {
