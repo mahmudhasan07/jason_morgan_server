@@ -39,7 +39,18 @@ const getSingleBusinessProfile = async (id: string) => {
             id
         },
         include: {
-            Review: true,
+            Review: {
+                select: {
+                    userDetails: {
+                        select: {
+                            name: true,
+                            image: true
+                        }
+                    },
+                    rating: true,
+                    review: true
+                }
+            },
             Service: true
         }
     })
@@ -48,6 +59,8 @@ const getSingleBusinessProfile = async (id: string) => {
 
     return { ...result, averageReview }
 }
+
+
 
 const updateBusinessProfile = async (payload: BusinessProfile, id: string, file: any) => {
 

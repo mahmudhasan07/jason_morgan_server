@@ -26,11 +26,17 @@ const availableScheduleService = async (payload: { id: string, date: string }) =
         }
     })
 
+    const businessProfile = await prisma.businessProfile.findUnique({
+        where : {
+            id : payload.id
+        }
+    })
     
-    const startDay = userProfile?.BusinessProfile?.startDay ;
-    const endDay = userProfile?.BusinessProfile?.endDay;
-    const openingHour = userProfile?.BusinessProfile?.startTime;
-    const closingHour = userProfile?.BusinessProfile?.endTime;
+    
+    const startDay = businessProfile?.startDay ;
+    const endDay = businessProfile?.endDay;
+    const openingHour = businessProfile?.startTime;
+    const closingHour = businessProfile?.endTime;
     // console.log(date, { startDay, endDay, openingHour, closingHour });
 
     const { isOpen, schedules } = getStoreSchedules(date, { startDay, endDay, openingHour, closingHour })

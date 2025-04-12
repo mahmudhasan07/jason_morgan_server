@@ -168,7 +168,7 @@ const getSearchServiceFromDB = async (service: string) => {
 
 const updateServiceIntoDB = async (file: any, body: any, id: string) => {
 
-const imageUrl = file && getImageUrl(file)
+    const imageUrl = file && getImageUrl(file)
 
     const result = await prisma.service.update({
         where: {
@@ -198,7 +198,7 @@ const getMyServiceFromDB = (id: string) => {
     const result = prisma.service.findMany({
         where: {
             businessDetails: {
-                id: id
+                userId: id
             }
         }
     })
@@ -206,4 +206,14 @@ const getMyServiceFromDB = (id: string) => {
 }
 
 
-export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB }
+const getServiceByBusinessId = (id: string) => {
+    const result = prisma.service.findMany({
+        where: {
+            businessId: id
+        }
+    })
+    return result;
+}
+
+
+export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB, getServiceByBusinessId }
