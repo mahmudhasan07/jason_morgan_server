@@ -7,15 +7,12 @@ const createBookingIntoDB = async (payload: Booking, id: string) => {
     const result = await prisma.booking.create({
         data: {
             ...payload,
-            userId: id
+            userId: id,
         }
     })
 
-    await notificationServices.sendSingleNotification(id, payload.serviceUserId, { title: "New Booking", body: "You have a new booking" })
-
+    await notificationServices.sendSingleNotification(id, payload?.businessId, { title: "New Booking", body: "You have a new booking" });
     return result
-
-
 }
 
 const getAllBookingForUser = async (id: string) => {
@@ -23,15 +20,39 @@ const getAllBookingForUser = async (id: string) => {
     const result = await prisma.booking.findMany({
         where: {
             userId: id
+        },
+        include: {
+            Service: {
+                select: {
+                    name: true,
+                    price: true,
+                    image: true
+                }
+            }
         }
     })
-    return result
+
+    const myBooking = result?.map((booking) => {
+        return {
+            id: booking.id,
+            bookingDate: booking.bookingDate,
+            bookingTime: booking.bookingTime,
+            paid: booking.isPaid,
+            serviceName: booking.Service.name,
+            servicePrice: booking.Service.price,
+            serviceImage: booking.Service.image
+        }
+    })
+
+    return myBooking
 }
 const getAllBookingForOwners = async (id: string) => {
 
     const result = await prisma.booking.findMany({
         where: {
-            serviceUserId: id
+            businessDetails: {
+                userId: id
+            }
         },
         include: {
             CustomerForm: true

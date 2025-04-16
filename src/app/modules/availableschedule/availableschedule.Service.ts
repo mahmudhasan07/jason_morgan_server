@@ -43,15 +43,12 @@ const availableScheduleService = async (payload: { id: string, date: string }) =
 
     const bookedSchedule = await prisma.booking.findMany({
         where: {
-            serviceUserId: id,
             bookingDate: date
         },
         select: {
             bookingTime: true
         }
     })
-
-
 
     const availableTime = schedules.map(schedule => {
         const isBooked = bookedSchedule.some(booking => booking.bookingTime == schedule)

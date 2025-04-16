@@ -94,7 +94,6 @@ const authorizedPaymentWithSaveCardFromStripe = async (payload: {
       await prisma.booking.update({
         where: { id: bookingId },
         data: {
-          paymentIntentId: paymentIntent.id,
           isPaid: true,
         },
       });

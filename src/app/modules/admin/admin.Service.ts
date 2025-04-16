@@ -23,11 +23,17 @@ const usersDetailsFormDB = async (id: string) => {
         },
         include: {
             BusinessProfile: true,
-            Service: {
-                include: {
-                   
+            Booking : {
+                select :{
+                    Service : {
+                        select : {
+                            name : true,
+                            image : true
+                            
+                        }
+                    }
                 }
-            },
+            }
         }
     })
     return result

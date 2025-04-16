@@ -69,6 +69,7 @@ model BusinessProfile {
   BusinessAgreement BusinessAgreement[]
   Review            Review[]
   Service           Service[]
+  Booking           Booking[]
 
   @@map("business_profiles")
 }
@@ -103,21 +104,20 @@ model Service {
 }
 
 model Booking {
-  id              String         @id @default(auto()) @map("_id") @db.ObjectId
-  userId          String?        @db.ObjectId
-  serviceUserId   String         @db.ObjectId
-  serviceId       String         @db.ObjectId
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String?         @db.ObjectId
+  businessId      String          @db.ObjectId
+  serviceId       String          @db.ObjectId
   bookingDate     String
   bookingTime     String
-  paymentIntentId String?
-  isPaid          Boolean?
-  status          BookingStatus? @default(PENDING)
-  isPaymentDone   Boolean        @default(false)
-  userDetails     User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  serviceDetails  Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  isPaid          Boolean?        @default(false)
+  status          BookingStatus?  @default(PENDING)
+  userDetails     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessDetails BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
   CustomerForm    CustomerForm[]
+  Service         Service         @relation(fields: [serviceId], references: [id])
 }
 
 model Payment {
@@ -150,7 +150,7 @@ model CustomerForm {
   city            String
   state           String
   postalCode      Int
-  medicalHistory  Json[]
+  medicalHistory  String
   clientSignature String?
   userDetails     User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   bookingDetails  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
