@@ -216,4 +216,15 @@ const getServiceByBusinessId = (id: string) => {
 }
 
 
-export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB, getServiceByBusinessId }
+const getOfferServiceFromDB = async () => {
+    const result = await prisma.service.findMany({
+        where: {
+            discountPrice : {
+                gt: 0
+            }
+        }
+    })
+    return result
+}
+
+export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB, getServiceByBusinessId, getOfferServiceFromDB }

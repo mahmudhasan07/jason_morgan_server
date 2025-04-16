@@ -16,8 +16,9 @@ const createBookingController = catchAsync(async (req: Request, res: Response) =
 })
 
 const getBookingForUsersController = catchAsync(async (req: Request, res: Response) => {
+
     const { id } = req.user
-    
+
     const result = await bookingService.getAllBookingForUser(id)
     sendResponse(res, { statusCode: StatusCodes.OK, success: true, message: "All Booking", data: result })
 })

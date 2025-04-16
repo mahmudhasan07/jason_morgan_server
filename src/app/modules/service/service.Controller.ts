@@ -62,5 +62,12 @@ const getServiceByBusinessIdController = catchAsync(async (req: Request, res: Re
     sendResponse(res, { statusCode: StatusCodes.OK, message: "My services", data: result });
 })
 
-export const serviceController = { addServiceController, getAllServiceController, getSingleServiceController, updateServiceController, deleteServiceController, getMyServiceController, getServiceSearchController, getServiceByBusinessIdController };
+
+const getOfferServiceController = catchAsync(async (req: Request, res: Response) => {
+
+    const result = await serviceService.getOfferServiceFromDB();
+    sendResponse(res, { statusCode: StatusCodes.OK, message: "All offers", data: result });
+  })
+
+export const serviceController = { addServiceController, getAllServiceController, getSingleServiceController, updateServiceController, deleteServiceController, getMyServiceController, getServiceSearchController, getServiceByBusinessIdController, getOfferServiceController };
 
