@@ -11,6 +11,7 @@ const route = Router()
 
 route.post("/create", auth(UserRoleEnum.CUSTOMER), fileUploader.customerFormImage, parseBodyData, validateRequest(customerFormValidation), customerFormController.createCustomerController)
 
+route.get("/:id", auth(UserRoleEnum.CUSTOMER, UserRoleEnum.OWNER), customerFormController.getMyServiceFromController)
 
 export const customerFormRoutes = route
 

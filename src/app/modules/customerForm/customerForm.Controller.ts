@@ -15,4 +15,10 @@ const createCustomerController = catchAsync(async (req: Request, res: Response) 
 
 })
 
-export const customerFormController = { createCustomerController }
+const getMyServiceFromController = catchAsync(async (req: Request, res: Response) => {
+    const id = req.params.id
+    const result = await customerFormService.getMyServiceFromDB(id)
+    sendResponse(res, { statusCode: StatusCodes.OK, message: "My Form", success: true, data: result })
+})
+
+export const customerFormController = { createCustomerController, getMyServiceFromController }

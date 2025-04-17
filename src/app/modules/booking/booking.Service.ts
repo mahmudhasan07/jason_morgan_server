@@ -28,11 +28,23 @@ const getAllBookingForUser = async (id: string) => {
                     price: true,
                     image: true
                 }
+            },
+            businessDetails: {
+                select: {
+                    businessName: true,
+                    businessAddress: true,
+                    image: true,
+                    Review: true
+                }
             }
         }
     })
 
     const myBooking = result?.map((booking) => {
+
+
+        const averageRating = booking.businessDetails.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+
         return {
             id: booking.id,
             bookingDate: booking.bookingDate,
@@ -40,7 +52,11 @@ const getAllBookingForUser = async (id: string) => {
             paid: booking.isPaid,
             serviceName: booking.Service.name,
             servicePrice: booking.Service.price,
-            serviceImage: booking.Service.image
+            serviceImage: booking.Service.image,
+            businessName: booking.businessDetails.businessName,
+            businessAddress: booking.businessDetails.businessAddress,
+            businessImage: booking.businessDetails.image,
+            review: averageRating
         }
     })
 
@@ -55,10 +71,43 @@ const getAllBookingForOwners = async (id: string) => {
             }
         },
         include: {
-            CustomerForm: true
+            CustomerForm: true,
+            Service: {
+                select: {
+                    name: true,
+                    image: true
+                }
+            },
+            userDetails: {
+                select: {
+                    id: true,
+                    name: true,
+                    image: true,
+                    email: true
+                }
+            }
         }
     })
-    return result
+
+    const ownerBooking = result?.map((booking) => {
+
+        return {
+            id: booking.id,
+            bookingDate: booking.bookingDate,
+            bookingTime: booking.bookingTime,
+            paid: booking.isPaid,
+            serviceName: booking.Service.name,
+            serviceImage: booking.Service.image,
+            customerId: booking.userDetails?.id,
+            customerName: booking?.userDetails?.name,
+            customerEmail: booking.userDetails?.email,
+            customerImage: booking.userDetails?.image,
+            customerForm: booking.CustomerForm
+        }
+
+    })
+
+    return ownerBooking
 }
 
 const deleteBooking = async (id: string) => {

@@ -18,6 +18,7 @@ route.delete("/:id", auth(UserRoleEnum.OWNER), serviceController.deleteServiceCo
 route.get("/my-service", auth(UserRoleEnum.OWNER), serviceController.getMyServiceController)
 route.get("/search", serviceController.getServiceSearchController)
 route.get("/offer", auth(), serviceController.getOfferServiceController)
+route.get("/owner-offer", auth(UserRoleEnum.OWNER), serviceController.getOwnerOfferServiceController)
 
 
 export const serviceRoutes = route

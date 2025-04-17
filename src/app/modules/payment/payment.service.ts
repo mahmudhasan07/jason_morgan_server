@@ -131,43 +131,43 @@ const authorizedPaymentWithSaveCardFromStripe = async (payload: {
 //     },
 //   });
 
-//   // const existingBooking = await prisma.booking.findUnique({
-//   //   where: {
-//   //     id: bookingId,
-//   //   },
-//   //   select: {
-//   //     serviceId: true,
-//   //     service: {
-//   //       select: {
-//   //         userId: true,
-//   //       },
-//   //     },
-//   //     price: true,
-//   //     paymentIntentId: true,
-//   //     status: true,
-//   //   },
-//   // });
+//   const existingBooking = await prisma.booking.findUnique({
+//     where: {
+//       id: bookingId,
+//     },
+//     select: {
+//       serviceId: true,
+//       service: {
+//         select: {
+//           userId: true,
+//         },
+//       },
+//       price: true,
+//       paymentIntentId: true,
+//       status: true,
+//     },
+//   });
 
-//   // const user = await prisma.user.findUniqueOrThrow({
-//   //   where: {
-//   //     id: existingBooking?.service?.userId ?? "",
-//   //   },
-//   //   select: {
-//   //     email: true,
-//   //   },
-//   // });
+//   const user = await prisma.user.findUniqueOrThrow({
+//     where: {
+//       id: existingBooking?.service?.userId ?? "",
+//     },
+//     select: {
+//       email: true,
+//     },
+//   });
 
-//   //  const payment = await prisma.payment.create({
-//   //    data: {
-//   //      paymentIntentId: paymentIntent.id,
-//   //      customerId,
-//   //      paymentMethodId,
-//   //      amount,
-//   //      bookingId,
-//   //      paymentDate: new Date(),
-//   //    },
-//   //    select: { id: true },
-//   //  });
+//    const payment = await prisma.payment.create({
+//      data: {
+//        paymentIntentId: paymentIntent.id,
+//        customerId,
+//        paymentMethodId,
+//        amount,
+//        bookingId,
+//        paymentDate: new Date(),
+//      },
+//      select: { id: true },
+//    });
 
 //   await prisma.booking.update({
 //     where: {

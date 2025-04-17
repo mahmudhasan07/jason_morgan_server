@@ -6,9 +6,16 @@ import prisma from "../../utils/prisma";
 
 // Send notification to a single user
 const sendSingleNotification = async (senderId: string, userId: string, payload: any) => {
+
+  console.log(userId);
+  
+
   const user = await prisma.user.findUnique({
     where: { id: userId },
   });
+
+  console.log(user);
+  
 
   await prisma.notifications.create({
     data: {

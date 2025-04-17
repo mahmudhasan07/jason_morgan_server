@@ -9,6 +9,8 @@ import { customerFormRoutes } from "../modules/customerForm/customerForm.Routes"
 import { reviewRoutes } from "../modules/review/review.Routes";
 import { adminRoutes } from "../modules/admin/admin.Routes";
 import { findNearByRoutes } from "../modules/findNearBy/findNearBy.Routes";
+import { couponRoutes } from "../modules/coupon/coupon.Routes";
+import { NotificationsRouters } from "../modules/notifications/notification.routes";
 
 const router = express.Router();
 
@@ -52,6 +54,14 @@ const moduleRoutes = [
   {
     path: "/find-near-by",
     route: findNearByRoutes,
+  },
+  {
+    path: "/coupon",
+    route: couponRoutes,
+  },
+  {
+    path: "/notifications",
+    route: NotificationsRouters,
   },
 ];
 

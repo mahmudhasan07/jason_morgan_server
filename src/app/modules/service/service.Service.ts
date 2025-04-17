@@ -227,4 +227,18 @@ const getOfferServiceFromDB = async () => {
     return result
 }
 
-export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB, getServiceByBusinessId, getOfferServiceFromDB }
+const getOwnerOfferServiceFromDB = async (id : string) => {
+    const result = await prisma.service.findMany({
+        where: {
+            discountPrice : {
+                gt: 0
+            },
+            businessDetails : {
+                userId : id
+            }
+        }
+    })
+    return result
+}
+
+export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB, getServiceByBusinessId, getOfferServiceFromDB, getOwnerOfferServiceFromDB }
