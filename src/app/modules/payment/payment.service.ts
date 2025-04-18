@@ -5,6 +5,7 @@ import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
 import { User } from "@prisma/client";
 import sendEmail from "../../utils/senEmail";
+import { StatusCodes } from "http-status-codes";
 
 
 const apiVersion = "2024-12-18.acacia";
@@ -83,7 +84,7 @@ const authorizedPaymentWithSaveCardFromStripe = async (payload: {
         data: {
           paymentIntentId: paymentIntent.id,
           customerId,
-          paymentMethodId,
+          // paymentMethod,
           amount,
           bookingId,
           paymentDate: new Date(),
@@ -428,6 +429,48 @@ const myPayment = async (userId: string) => {
   return payment;
 };
 
+
+const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId: string, bookingId: string, providerId: string, paymentMethod?: string }, id: string) => {
+
+  const finderUser = await prisma.user.findUnique({ where: { id: payload.providerId } });
+
+  if (finderUser?.accountId === null) {
+    throw new ApiError(StatusCodes.NOT_FOUND, "User not found!");
+  }
+
+  console.log(finderUser?.accountId);
+
+  const payment = await stripe.paymentIntents.create({
+    amount: Math.round(payload.amount * 100),
+    currency: payload?.paymentMethod || "usd",
+    payment_method: payload.paymentMethodId,
+    confirm: true,
+    payment_method_types: ['card'], // 🔥 Important: to avoid auto-redirects or default behavior
+    application_fee_amount: Math.round(payload.amount * 0.05 * 100), // $7 in cents
+    transfer_data: {
+      destination: finderUser?.accountId as string,
+    }, 
+
+  });
+
+  if (payment.status !== "succeeded") {
+    throw new ApiError(StatusCodes.BAD_REQUEST, "Payment failed!");
+  }
+
+  await prisma.payment.create({
+    data: {
+      userId: id,
+      amount: payload.amount,
+      paymentMethod: payload.paymentMethod,
+      bookingId: payload.bookingId,
+      isTransfer: true,
+    },
+  });
+
+  return payment;
+}
+
+
 export const StripeServices = {
   saveCardWithCustomerInfoIntoStripe,
   authorizedPaymentWithSaveCardFromStripe,
@@ -443,4 +486,5 @@ export const StripeServices = {
   transactions,
   generateNewAccountLink,
   myPayment,
+  splitPaymentFromStripe
 };

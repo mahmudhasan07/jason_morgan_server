@@ -27,7 +27,7 @@ router.post(
 router.post(
   "/payment",
   auth(),
-  PaymentController.authorizedPaymentWithSaveCard
+  PaymentController.splitPaymentController
 );
 
 // Capture the payment request and deduct the amount

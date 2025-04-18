@@ -253,6 +253,21 @@ const myPayment = catchAsync(async (req: any, res: any) => {
   });
 });
 
+const splitPaymentController = catchAsync(async (req: Request, res: Response) => {
+
+  const { id } = req.user
+
+
+  const result = await StripeServices.splitPaymentFromStripe(req.body, id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Split payment successfully",
+    data: result,
+  });
+})
+
 export const PaymentController = {
   saveCardWithCustomerInfo,
   authorizedPaymentWithSaveCard,
@@ -266,4 +281,5 @@ export const PaymentController = {
   transactions,
   getAllCustomers,
   myPayment,
+  splitPaymentController
 };

@@ -11,6 +11,7 @@ import { adminRoutes } from "../modules/admin/admin.Routes";
 import { findNearByRoutes } from "../modules/findNearBy/findNearBy.Routes";
 import { couponRoutes } from "../modules/coupon/coupon.Routes";
 import { NotificationsRouters } from "../modules/notifications/notification.routes";
+import { PaymentRouters } from "../modules/payment/payment.routes";
 
 const router = express.Router();
 
@@ -62,6 +63,10 @@ const moduleRoutes = [
   {
     path: "/notifications",
     route: NotificationsRouters,
+  },
+  {
+    path: "/payment",
+    route: PaymentRouters,
   },
 ];
 

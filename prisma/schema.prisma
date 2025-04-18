@@ -123,12 +123,12 @@ model Booking {
 model Payment {
   id              String   @id @default(auto()) @map("_id") @db.ObjectId
   paymentIntentId String?
-  userId          String?  @db.ObjectId
-  amount          Float?
+  userId          String  @db.ObjectId
+  amount          Float
   customerId      String?
-  bookingId       String?  @db.ObjectId
-  paymentMethodId String?
-  paymentDate     DateTime
+  bookingId       String  @db.ObjectId
+  paymentMethod String?
+  paymentDate     DateTime @default(now())
   isTransfer      Boolean  @default(false)
   invoiceUrl      String?
   createdAt       DateTime @default(now())
@@ -190,11 +190,11 @@ model Review {
 }
 
 model Coupon {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  code       String   @unique
-  discount   Float
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  code      String   @unique
+  discount  Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum UserRoleEnum {
