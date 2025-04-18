@@ -58,11 +58,11 @@ router.post(
   PaymentController.refundPaymentToCustomer
 );
 
-router.post(
-  "/transfer-funds/:bookingId",
-  auth(),
-  PaymentController.transferFundsWithStripe
-);
+// router.post(
+//   "/transfer-funds/:bookingId",
+//   auth(),
+//   PaymentController.transferFundsWithStripe
+// );
 
 router.get("/my-payment", auth(), PaymentController.myPayment);
 

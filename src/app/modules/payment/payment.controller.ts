@@ -69,21 +69,21 @@ const saveNewCardWithExistingCustomer = catchAsync(
   }
 );
 
-const transferFundsWithStripe = catchAsync(async (req: any, res: any) => {
-  const userId = req.user.id;
-  const bookingId = req.params?.bookingId;
-  const result = await StripeServices.transferFundsWithStripe(
-    userId,
-    bookingId
-  );
+// const transferFundsWithStripe = catchAsync(async (req: any, res: any) => {
+//   const userId = req.user.id;
+//   const bookingId = req.params?.bookingId;
+//   const result = await StripeServices.transferFundsWithStripe(
+//     userId,
+//     bookingId
+//   );
 
-  sendResponse(res, {
-    statusCode: 200,
-    success: true,
-    message: "Transfer funds successfully",
-    data: result,
-  });
-});
+//   sendResponse(res, {
+//     statusCode: 200,
+//     success: true,
+//     message: "Transfer funds successfully",
+//     data: result,
+//   });
+// });
 
 // Get all save cards for customer
 const getCustomerSavedCards = catchAsync(async (req: any, res: any) => {
@@ -276,7 +276,7 @@ export const PaymentController = {
   getCustomerSavedCards,
   deleteCardFromCustomer,
   refundPaymentToCustomer,
-  transferFundsWithStripe,
+  // transferFundsWithStripe,
   getCustomerDetails,
   transactions,
   getAllCustomers,
