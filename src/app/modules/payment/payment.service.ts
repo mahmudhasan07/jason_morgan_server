@@ -449,7 +449,7 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
     application_fee_amount: Math.round(payload.amount * 0.05 * 100), // $7 in cents
     transfer_data: {
       destination: finderUser?.accountId as string,
-    }, 
+    },
 
   });
 
@@ -464,6 +464,15 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
       paymentMethod: payload.paymentMethod,
       bookingId: payload.bookingId,
       isTransfer: true,
+    },
+  });
+   
+  await prisma.booking.update({
+    where: {
+      id: payload.bookingId,
+    },
+    data: {
+      isPaid: true,
     },
   });
 
