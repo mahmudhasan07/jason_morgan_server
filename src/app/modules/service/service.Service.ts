@@ -219,7 +219,7 @@ const getServiceByBusinessId = (id: string) => {
 const getOfferServiceFromDB = async () => {
     const result = await prisma.service.findMany({
         where: {
-            discountPrice : {
+            discountPrice: {
                 gt: 0
             }
         }
@@ -227,14 +227,14 @@ const getOfferServiceFromDB = async () => {
     return result
 }
 
-const getOwnerOfferServiceFromDB = async (id : string) => {
+const getOwnerOfferServiceFromDB = async (id: string) => {
     const result = await prisma.service.findMany({
         where: {
-            discountPrice : {
+            discountPrice: {
                 gt: 0
             },
-            businessDetails : {
-                userId : id
+            businessDetails: {
+                userId: id
             }
         }
     })

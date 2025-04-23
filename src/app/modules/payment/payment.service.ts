@@ -433,24 +433,23 @@ const myPayment = async (userId: string) => {
 const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId: string, bookingId: string, providerId: string, paymentMethod?: string }, id: string) => {
 
   const finderUser = await prisma.user.findUnique({ where: { id: payload.providerId } });
+  const findPayUser = await prisma.user.findUnique({ where: { id: id } });
 
   if (finderUser?.accountId === null) {
     throw new ApiError(StatusCodes.NOT_FOUND, "User not found!");
   }
 
-  console.log(finderUser?.accountId);
-
   const payment = await stripe.paymentIntents.create({
     amount: Math.round(payload.amount * 100),
     currency: payload?.paymentMethod || "usd",
     payment_method: payload.paymentMethodId,
+    customer: findPayUser?.customerId || "",
     confirm: true,
     payment_method_types: ['card'], // 🔥 Important: to avoid auto-redirects or default behavior
     application_fee_amount: Math.round(payload.amount * 0.05 * 100), // $7 in cents
     transfer_data: {
       destination: finderUser?.accountId as string,
     },
-
   });
 
   if (payment.status !== "succeeded") {
@@ -466,7 +465,7 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
       isTransfer: true,
     },
   });
-   
+
   await prisma.booking.update({
     where: {
       id: payload.bookingId,

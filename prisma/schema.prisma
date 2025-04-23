@@ -28,9 +28,10 @@ model User {
   CustomerForm    CustomerForm[]
   Review          Review[]
 
-  notifications Notifications[] @relation("Notifications")
-  sender        Notifications[] @relation("SenderNotifications")
-  Payment       Payment[]
+  notifications       Notifications[]       @relation("Notifications")
+  sender              Notifications[]       @relation("SenderNotifications")
+  Payment             Payment[]
+  BusinessProfileForm BusinessProfileForm[]
 
   @@map("users")
 }
@@ -51,25 +52,26 @@ model Notifications {
 }
 
 model BusinessProfile {
-  id                String              @id @default(auto()) @map("_id") @db.ObjectId
-  userId            String              @unique @db.ObjectId
-  businessName      String
-  businessAddress   String
-  details           String              @default("")
-  startDay          String
-  image             String?
-  endDay            String
-  startTime         String
-  endTime           String
-  latitude          Float?
-  longitude         Float?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
-  userDetails       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  BusinessAgreement BusinessAgreement[]
-  Review            Review[]
-  Service           Service[]
-  Booking           Booking[]
+  id                  String                @id @default(auto()) @map("_id") @db.ObjectId
+  userId              String                @unique @db.ObjectId
+  businessName        String
+  businessAddress     String
+  details             String                @default("")
+  startDay            String
+  image               String?
+  endDay              String
+  startTime           String
+  endTime             String
+  latitude            Float?
+  longitude           Float?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  userDetails         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  BusinessAgreement   BusinessAgreement[]
+  Review              Review[]
+  Service             Service[]
+  Booking             Booking[]
+  BusinessProfileForm BusinessProfileForm[]
 
   @@map("business_profiles")
 }
@@ -123,11 +125,11 @@ model Booking {
 model Payment {
   id              String   @id @default(auto()) @map("_id") @db.ObjectId
   paymentIntentId String?
-  userId          String  @db.ObjectId
+  userId          String   @db.ObjectId
   amount          Float
   customerId      String?
-  bookingId       String  @db.ObjectId
-  paymentMethod String?
+  bookingId       String   @db.ObjectId
+  paymentMethod   String?
   paymentDate     DateTime @default(now())
   isTransfer      Boolean  @default(false)
   invoiceUrl      String?
@@ -158,6 +160,25 @@ model CustomerForm {
   updatedAt       DateTime @updatedAt
 
   @@map("customer_forms")
+}
+
+model BusinessProfileForm {
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String?         @db.ObjectId
+  businessId      String          @db.ObjectId
+  firstName       String
+  lastName        String
+  email           String
+  phone           String
+  address         String
+  city            String
+  state           String
+  postalCode      Int
+  medicalHistory  String[]
+  userDetails     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessDetails BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 }
 
 model BusinessAgreement {

@@ -1,4 +1,4 @@
-import { Booking, PrismaClient } from "@prisma/client";
+import { Booking, BookingStatus, PrismaClient } from "@prisma/client";
 import { notificationServices } from "../notifications/notification.service";
 
 const prisma = new PrismaClient()
@@ -15,11 +15,12 @@ const createBookingIntoDB = async (payload: Booking, id: string) => {
     return result
 }
 
-const getAllBookingForUser = async (id: string) => {
+const getAllBookingForUser = async (id: string, status: string) => {
 
     const result = await prisma.booking.findMany({
         where: {
-            userId: id
+            userId: id,
+            status: status.toUpperCase() as BookingStatus
         },
         include: {
             Service: {
@@ -34,7 +35,8 @@ const getAllBookingForUser = async (id: string) => {
                     businessName: true,
                     businessAddress: true,
                     image: true,
-                    Review: true
+                    Review: true,
+                    userId: true
                 }
             }
         }
@@ -50,9 +52,11 @@ const getAllBookingForUser = async (id: string) => {
             bookingDate: booking.bookingDate,
             bookingTime: booking.bookingTime,
             paid: booking.isPaid,
+            status: booking.status,
             serviceName: booking.Service.name,
             servicePrice: booking.Service.price,
             serviceImage: booking.Service.image,
+            providerId : booking.businessDetails.userId,
             businessName: booking.businessDetails.businessName,
             businessAddress: booking.businessDetails.businessAddress,
             businessImage: booking.businessDetails.image,
