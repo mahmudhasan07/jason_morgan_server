@@ -1,8 +1,18 @@
 import { Booking, BookingStatus, PrismaClient } from "@prisma/client";
 import { notificationServices } from "../notifications/notification.service";
+import ApiError from "../../errors/ApiError";
+import { StatusCodes } from "http-status-codes";
 
 const prisma = new PrismaClient()
 const createBookingIntoDB = async (payload: Booking, id: string) => {
+
+    console.log(payload, "payload");
+    
+
+    const findUser = await prisma.businessProfile.findUnique({ where: { id: payload?.businessId } });
+    if (!findUser) {
+        throw new ApiError(StatusCodes.NOT_FOUND, "Business not found");
+    }
 
     const result = await prisma.booking.create({
         data: {
@@ -11,7 +21,8 @@ const createBookingIntoDB = async (payload: Booking, id: string) => {
         }
     })
 
-    await notificationServices.sendSingleNotification(id, payload?.businessId, { title: "New Booking", body: "You have a new booking" });
+
+    await notificationServices.sendSingleNotification(id, findUser.id, { title: "New Booking", body: "You have a new booking" });
     return result
 }
 

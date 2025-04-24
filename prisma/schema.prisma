@@ -67,7 +67,6 @@ model BusinessProfile {
   createdAt           DateTime              @default(now())
   updatedAt           DateTime              @updatedAt
   userDetails         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  BusinessAgreement   BusinessAgreement[]
   Review              Review[]
   Service             Service[]
   Booking             Booking[]
@@ -142,8 +141,8 @@ model Payment {
 
 model CustomerForm {
   id              String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId          String?  @db.ObjectId
-  bookingId       String   @db.ObjectId
+  userId          String?  @unique @db.ObjectId
+  bookingId       String   @unique @db.ObjectId
   firstName       String
   lastName        String
   email           String
@@ -164,8 +163,8 @@ model CustomerForm {
 
 model BusinessProfileForm {
   id              String          @id @default(auto()) @map("_id") @db.ObjectId
-  userId          String?         @db.ObjectId
-  businessId      String          @db.ObjectId
+  userId          String?         @unique @db.ObjectId
+  businessId      String          @unique @db.ObjectId
   agreement       Json
   medicalHistory  String[]
   userDetails     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -174,24 +173,11 @@ model BusinessProfileForm {
   updatedAt       DateTime        @updatedAt
 }
 
-model BusinessAgreement {
-  id                String           @id @default(auto()) @map("_id") @db.ObjectId
-  userId            String           @db.ObjectId
-  businessId        String?          @db.ObjectId
-  agreement         Json[]
-  medicalDisclosure Json[]
-  businessDetails   BusinessProfile? @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
-
-  @@map("business_aggrements")
-}
-
 model Review {
   id              String          @id @default(auto()) @map("_id") @db.ObjectId
-  userId          String          @db.ObjectId
-  serviceId       String          @db.ObjectId
-  businessId      String          @db.ObjectId
+  userId          String          @unique @db.ObjectId
+  serviceId       String          @unique @db.ObjectId
+  businessId      String          @unique @db.ObjectId
   rating          Int
   review          String
   userDetails     User            @relation(fields: [userId], references: [id], onDelete: Cascade)

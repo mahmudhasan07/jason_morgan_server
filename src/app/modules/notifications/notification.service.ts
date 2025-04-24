@@ -5,21 +5,21 @@ import { IPaginationOptions } from "../../interface/pagination.type";
 import prisma from "../../utils/prisma";
 
 // Send notification to a single user
-const sendSingleNotification = async (senderId: string, userId: string, payload: any) => {
+const sendSingleNotification = async (senderId: string, receiverId: string, payload: any) => {
 
-  console.log(userId);
+  console.log(receiverId, "userId asse");
   
 
   const user = await prisma.user.findUnique({
-    where: { id: userId },
+    where: { id: receiverId },
   });
 
-  console.log(user);
+  console.log(user?.fcmToken, "user paise");
   
 
   await prisma.notifications.create({
     data: {
-      receiverId: userId,
+      receiverId: receiverId,
       senderId: senderId,
       title: payload.title,
       body: payload.body,
@@ -39,19 +39,19 @@ const sendSingleNotification = async (senderId: string, userId: string, payload:
     token: user.fcmToken,
   };
 
-  
 
   try {
     const response = await admin.messaging().send(message);
     return response;
   } catch (error: any) {
-    if (error.code === "messaging/invalid-registration-token") {
-      throw new ApiError(400, "Invalid FCM registration token");
-    } else if (error.code === "messaging/registration-token-not-registered") {
-      throw new ApiError(404, "FCM token is no longer registered");
-    } else {
-      throw new ApiError(500, "Failed to send notification");
-    }
+    return
+    // if (error.code === "messaging/invalid-registration-token") {
+    //   throw new ApiError(400, "Invalid FCM registration token");
+    // } else if (error.code === "messaging/registration-token-not-registered") {
+    //   throw new ApiError(404, "FCM token is no longer registered");
+    // } else {
+    //   throw new ApiError(500, "Failed to send push notification");
+    // }
   }
 };
 
@@ -198,10 +198,10 @@ const getNotificationsFromDB1 = async (
   };
 };
 
-const getNotificationsFromDB = async (req: any) => {
+const getNotificationsFromDB = async (id: string) => {
   const notifications = await prisma.notifications.findMany({
     where: {
-      receiverId: req.user.id,
+      receiverId: id,
     },
     orderBy: { createdAt: "desc" },
   });

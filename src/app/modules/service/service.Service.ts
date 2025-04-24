@@ -7,8 +7,7 @@ import { getImageUrl } from "../../helpers/fileUploader";
 
 const prisma = new PrismaClient();
 
-const createServiceIntoDB = async (file: any, body: any, id: string) => {
-
+const createServiceIntoDB = async (file: any, body: any, id: string) => {    
 
     const imageUrl = file && getImageUrl(file)
 

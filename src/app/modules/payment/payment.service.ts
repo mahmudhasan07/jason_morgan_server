@@ -6,6 +6,7 @@ import ApiError from "../../errors/ApiError";
 import { User } from "@prisma/client";
 import sendEmail from "../../utils/senEmail";
 import { StatusCodes } from "http-status-codes";
+import { notificationServices } from "../notifications/notification.service";
 
 
 const apiVersion = "2024-12-18.acacia";
@@ -432,6 +433,17 @@ const myPayment = async (userId: string) => {
 
 const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId: string, bookingId: string, providerId: string, paymentMethod?: string }, id: string) => {
 
+  const findUser = await prisma.user.findUnique({ where: { id: id } });
+  if (!findUser) {
+    throw new ApiError(StatusCodes.NOT_FOUND, "User not found!");
+  }
+  const attach = await stripe.paymentMethods.attach(payload.paymentMethodId, {
+    customer: findUser?.customerId ?? "",
+  });
+
+  console.log(attach , "attach"); 
+  
+
   const finderUser = await prisma.user.findUnique({ where: { id: payload.providerId } });
   const findPayUser = await prisma.user.findUnique({ where: { id: id } });
 
@@ -443,14 +455,16 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
     amount: Math.round(payload.amount * 100),
     currency: payload?.paymentMethod || "usd",
     payment_method: payload.paymentMethodId,
-    customer: findPayUser?.customerId || "",
     confirm: true,
     payment_method_types: ['card'], // 🔥 Important: to avoid auto-redirects or default behavior
-    application_fee_amount: Math.round(payload.amount * 0.05 * 100), // $7 in cents
+    application_fee_amount: Math.round(payload.amount * 0.06 * 100), // $7 in cents
     transfer_data: {
       destination: finderUser?.accountId as string,
     },
   });
+
+  console.log(payment);
+
 
   if (payment.status !== "succeeded") {
     throw new ApiError(StatusCodes.BAD_REQUEST, "Payment failed!");
@@ -474,6 +488,9 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
       isPaid: true,
     },
   });
+
+  await notificationServices.sendSingleNotification(id, payload.providerId, { title: "Payment Successful", body: "You have got payment successful" });
+
 
   return payment;
 }
