@@ -166,14 +166,7 @@ model BusinessProfileForm {
   id              String          @id @default(auto()) @map("_id") @db.ObjectId
   userId          String?         @db.ObjectId
   businessId      String          @db.ObjectId
-  firstName       String
-  lastName        String
-  email           String
-  phone           String
-  address         String
-  city            String
-  state           String
-  postalCode      Int
+  agreement       Json
   medicalHistory  String[]
   userDetails     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
   businessDetails BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
