@@ -437,33 +437,40 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
   if (!findUser) {
     throw new ApiError(StatusCodes.NOT_FOUND, "User not found!");
   }
-  const attach = await stripe.paymentMethods.attach(payload.paymentMethodId, {
-    customer: findUser?.customerId ?? "",
-  });
+  else {
+    const attach = await stripe.paymentMethods.attach(payload.paymentMethodId, {
+      customer: findUser?.customerId ?? "",
+    });
 
-  console.log(attach , "attach"); 
-  
+    if (findUser?.customerId) {
+      await stripe.customers.update(findUser.customerId, {
+        invoice_settings: { default_payment_method: payload.paymentMethodId },
+      });
+    } else {
+      throw new ApiError(StatusCodes.NOT_FOUND, "Customer ID not found!");
+    }
+  }
 
   const finderUser = await prisma.user.findUnique({ where: { id: payload.providerId } });
-  const findPayUser = await prisma.user.findUnique({ where: { id: id } });
+  const findPayUser = await prisma.user.findUnique({ where: { id: id, role: "CUSTOMER" } });
+
 
   if (finderUser?.accountId === null) {
     throw new ApiError(StatusCodes.NOT_FOUND, "User not found!");
   }
 
   const payment = await stripe.paymentIntents.create({
-    amount: Math.round(payload.amount * 100),
+    amount: (payload.amount * 100),
     currency: payload?.paymentMethod || "usd",
     payment_method: payload.paymentMethodId,
     confirm: true,
+    customer: findPayUser?.customerId as string, // ✅ Add this line
     payment_method_types: ['card'], // 🔥 Important: to avoid auto-redirects or default behavior
     application_fee_amount: Math.round(payload.amount * 0.06 * 100), // $7 in cents
     transfer_data: {
       destination: finderUser?.accountId as string,
     },
   });
-
-  console.log(payment);
 
 
   if (payment.status !== "succeeded") {
@@ -474,7 +481,7 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
     data: {
       userId: id,
       amount: payload.amount,
-      paymentMethod: payload.paymentMethod,
+      paymentMethod: payload.paymentMethod ?? "card",
       bookingId: payload.bookingId,
       isTransfer: true,
     },
@@ -486,6 +493,7 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
     },
     data: {
       isPaid: true,
+      status: "COMPLETED"
     },
   });
 

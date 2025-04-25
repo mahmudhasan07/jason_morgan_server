@@ -7,14 +7,27 @@ const businessProfileFormServiceIntoDB = async (payload: any, id: string) => {
 
     const businessProfile = await prisma.businessProfile.findUnique({
         where: {
-            id: id
+            userId: id
         }
     })
 
     console.log(businessProfile?.id);
-    
+
     if (!businessProfile) {
         throw new ApiError(StatusCodes.NOT_FOUND, "Business profile not found")
+    }
+
+    const findForm = await prisma.businessProfileForm.findUnique({
+        where: {
+            businessId: businessProfile?.id
+        }
+    })
+    if (findForm) {
+        await prisma.businessProfileForm.delete({
+            where: {
+                businessId: businessProfile?.id
+            }
+        })
     }
 
     const result = await prisma.businessProfileForm.create({
@@ -31,7 +44,7 @@ const getBusinessProfileFormFromDB = async (id: string) => {
 
     const result = await prisma.businessProfileForm.findUnique({
         where: {
-            businessId : id
+            businessId: id
         }
     })
     return result
