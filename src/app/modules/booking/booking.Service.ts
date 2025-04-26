@@ -37,6 +37,7 @@ const getAllBookingForUser = async (id: string, status: string) => {
             Service: {
                 select: {
                     name: true,
+                    id: true,
                     price: true,
                     image: true
                 }
@@ -56,7 +57,7 @@ const getAllBookingForUser = async (id: string, status: string) => {
     const myBooking = result?.map((booking) => {
 
 
-        const averageRating = booking.businessDetails.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
+        const averageRating = booking.businessDetails.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)/parseInt(booking.businessDetails.Review.length.toString())
 
         return {
             id: booking.id,
@@ -64,6 +65,7 @@ const getAllBookingForUser = async (id: string, status: string) => {
             bookingTime: booking.bookingTime,
             paid: booking.isPaid,
             status: booking.status,
+            serviceId: booking.Service.id,
             serviceName: booking.Service.name,
             servicePrice: booking.Service.price,
             serviceImage: booking.Service.image,
