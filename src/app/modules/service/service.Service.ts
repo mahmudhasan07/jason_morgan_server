@@ -7,8 +7,7 @@ import { getImageUrl } from "../../helpers/fileUploader";
 
 const prisma = new PrismaClient();
 
-const createServiceIntoDB = async (file: any, body: any, id: string) => {
-
+const createServiceIntoDB = async (file: any, body: any, id: string) => {    
 
     const imageUrl = file && getImageUrl(file)
 
@@ -129,7 +128,17 @@ const getSingleServiceFromDB = async (id: string) => {
         where: {
             id
         },
-
+        include: {
+            businessDetails: {
+                select: {
+                    businessName: true,
+                    businessAddress: true,
+                    image: true,
+                    Review: true,
+                    userId: true
+                }
+            },
+        }
     })
 
     // const totalReview = result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
@@ -149,6 +158,7 @@ const getSearchServiceFromDB = async (service: string) => {
             name: true,
             image: true,
             price: true,
+            discountPrice: true,
             businessDetails: true
         }
     })
@@ -168,7 +178,7 @@ const getSearchServiceFromDB = async (service: string) => {
 
 const updateServiceIntoDB = async (file: any, body: any, id: string) => {
 
-const imageUrl = file && getImageUrl(file)
+    const imageUrl = file && getImageUrl(file)
 
     const result = await prisma.service.update({
         where: {
@@ -198,7 +208,7 @@ const getMyServiceFromDB = (id: string) => {
     const result = prisma.service.findMany({
         where: {
             businessDetails: {
-                id: id
+                userId: id
             }
         }
     })
@@ -206,4 +216,39 @@ const getMyServiceFromDB = (id: string) => {
 }
 
 
-export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB }
+const getServiceByBusinessId = (id: string) => {
+    const result = prisma.service.findMany({
+        where: {
+            businessId: id
+        }
+    })
+    return result;
+}
+
+
+const getOfferServiceFromDB = async () => {
+    const result = await prisma.service.findMany({
+        where: {
+            discountPrice: {
+                gt: 0
+            }
+        }
+    })
+    return result
+}
+
+const getOwnerOfferServiceFromDB = async (id: string) => {
+    const result = await prisma.service.findMany({
+        where: {
+            discountPrice: {
+                gt: 0
+            },
+            businessDetails: {
+                userId: id
+            }
+        }
+    })
+    return result
+}
+
+export const serviceService = { createServiceIntoDB, getServiceFromDB, getSingleServiceFromDB, updateServiceIntoDB, deleteServiceFromDB, getMyServiceFromDB, getSearchServiceFromDB, getServiceByBusinessId, getOfferServiceFromDB, getOwnerOfferServiceFromDB }

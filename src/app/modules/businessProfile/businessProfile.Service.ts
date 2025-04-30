@@ -19,7 +19,7 @@ const createBusinessProfile = async (payload: BusinessProfile, id: string, file:
 }
 
 const getMyBusinessProfileFromDB = async (id: string) => {
-    const result = await prisma.businessProfile.findFirst({
+    const result = await prisma.businessProfile.findUnique({
         where: {
             userId: id
         }
@@ -27,9 +27,30 @@ const getMyBusinessProfileFromDB = async (id: string) => {
     return result
 }
 
-const getBusinessProfile = async () => {
-    const result = await prisma.businessProfile.findMany();
-    return result;
+const getBusinessProfile = async (rate: string) => {
+    const result = await prisma.businessProfile.findMany({
+        include: {
+            Review: {
+                orderBy: {
+                    createdAt: "desc"
+                }
+            }
+        }
+
+    });
+
+    const allBusinessProfile = result?.map((businessProfile) => {
+        const averageReview = businessProfile?.Review && businessProfile?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0) / parseInt(businessProfile?.Review.length.toString()) || 0
+
+        const { Review, ...withoutReview } = businessProfile
+        return { ...withoutReview, averageReview }
+
+    })
+    if (rate ) {
+       return allBusinessProfile.filter((businessProfile) =>  businessProfile.averageReview >= parseFloat(rate))
+    }
+
+    return allBusinessProfile;
 }
 
 const getSingleBusinessProfile = async (id: string) => {
@@ -39,7 +60,18 @@ const getSingleBusinessProfile = async (id: string) => {
             id
         },
         include: {
-            Review: true,
+            Review: {
+                select: {
+                    userDetails: {
+                        select: {
+                            name: true,
+                            image: true
+                        }
+                    },
+                    rating: true,
+                    review: true
+                }
+            },
             Service: true
         }
     })
@@ -48,6 +80,8 @@ const getSingleBusinessProfile = async (id: string) => {
 
     return { ...result, averageReview }
 }
+
+
 
 const updateBusinessProfile = async (payload: BusinessProfile, id: string, file: any) => {
 
@@ -61,6 +95,7 @@ const updateBusinessProfile = async (payload: BusinessProfile, id: string, file:
             image: image ?? undefined,
         }
     })
+
     return result
 }
 

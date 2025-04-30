@@ -10,5 +10,5 @@ export const customerFormValidation = z.object({
     city: z.string().min(1, "City is required"),
     state: z.string().min(1, "State is required"),
     postalCode: z.number().int().positive("Postal code must be a positive integer"),
-    medicalHistory: z.array(z.string()).optional(),
+    medicalHistory: z.string().optional(),
 })

@@ -4,7 +4,7 @@ import sendResponse from "../../utils/sendResponse";
 import { notificationServices } from "./notification.service";
 
 const sendNotification = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.params.id;
+  const userId = req.params.userId;
   const payload = req.body;
   const senderId = req.user.id;
   const notification = await notificationServices.sendSingleNotification(
@@ -51,7 +51,10 @@ const sendNotifications = catchAsync(async (req: Request, res: Response) => {
 // });
 
 const getNotifications = catchAsync(async (req: any, res: any) => {
-  const notifications = await notificationServices.getNotificationsFromDB(req);
+
+  const id = req.user.id
+
+  const notifications = await notificationServices.getNotificationsFromDB(id);
 
   sendResponse(res, {
     statusCode: 200,

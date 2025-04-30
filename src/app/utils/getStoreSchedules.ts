@@ -12,13 +12,23 @@ export const getStoreSchedules = (dateString: any, storeConfig: any) => {
     const startDayNum = daysMap[startDay];
     const endDayNum = daysMap[endDay];
 
-    // Check if store is open on the given date
-    if (day < startDayNum || day > endDayNum) {
+
+    let isOpen = false;
+
+    if (startDayNum <= endDayNum) {
+        // Example: Monday to Friday (1 to 5)
+        isOpen = day >= startDayNum && day <= endDayNum;
+    } else {
+        // Example: Friday to Wednesday (5 to 3), wraps over the week
+        isOpen = day >= startDayNum || day <= endDayNum;
+    }
+
+    if (!isOpen) {
         return { isOpen: false, schedules: [] };
     }
 
     // Function to convert time string to minutes (24-hour format)
-    function timeToMinutes(timeStr : any) {
+    function timeToMinutes(timeStr: any) {
         let [time, period] = timeStr.split(" ");
         let [hours, minutes] = time.split(":").map(Number);
 

@@ -27,7 +27,7 @@ router.post(
 router.post(
   "/payment",
   auth(),
-  PaymentController.authorizedPaymentWithSaveCard
+  PaymentController.splitPaymentController
 );
 
 // Capture the payment request and deduct the amount
@@ -58,11 +58,11 @@ router.post(
   PaymentController.refundPaymentToCustomer
 );
 
-router.post(
-  "/transfer-funds/:bookingId",
-  auth(),
-  PaymentController.transferFundsWithStripe
-);
+// router.post(
+//   "/transfer-funds/:bookingId",
+//   auth(),
+//   PaymentController.transferFundsWithStripe
+// );
 
 router.get("/my-payment", auth(), PaymentController.myPayment);
 

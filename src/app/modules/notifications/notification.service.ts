@@ -5,13 +5,27 @@ import { IPaginationOptions } from "../../interface/pagination.type";
 import prisma from "../../utils/prisma";
 
 // Send notification to a single user
-const sendSingleNotification = async (senderId: string, userId: string, payload: any) => {
+const sendSingleNotification = async (senderId: string, receiverId: string, payload: any) => {
+  
+
   const user = await prisma.user.findUnique({
-    where: { id: userId },
+    where: { id: receiverId },
+  });
+
+  
+
+  await prisma.notifications.create({
+    data: {
+      receiverId: receiverId,
+      senderId: senderId,
+      title: payload.title,
+      body: payload.body,
+    },
   });
 
   if (!user?.fcmToken) {
-    throw new ApiError(404, "User not found with FCM token");
+    // throw new ApiError(404, "User not found with FCM token");
+    return
   }
 
   const message = {
@@ -22,26 +36,19 @@ const sendSingleNotification = async (senderId: string, userId: string, payload:
     token: user.fcmToken,
   };
 
-  await prisma.notifications.create({
-    data: {
-      receiverId: userId,
-      senderId: senderId,
-      title: payload.title,
-      body: payload.body,
-    },
-  });
 
   try {
     const response = await admin.messaging().send(message);
     return response;
   } catch (error: any) {
-    if (error.code === "messaging/invalid-registration-token") {
-      throw new ApiError(400, "Invalid FCM registration token");
-    } else if (error.code === "messaging/registration-token-not-registered") {
-      throw new ApiError(404, "FCM token is no longer registered");
-    } else {
-      throw new ApiError(500, "Failed to send notification");
-    }
+    return
+    // if (error.code === "messaging/invalid-registration-token") {
+    //   throw new ApiError(400, "Invalid FCM registration token");
+    // } else if (error.code === "messaging/registration-token-not-registered") {
+    //   throw new ApiError(404, "FCM token is no longer registered");
+    // } else {
+    //   throw new ApiError(500, "Failed to send push notification");
+    // }
   }
 };
 
@@ -188,10 +195,10 @@ const getNotificationsFromDB1 = async (
   };
 };
 
-const getNotificationsFromDB = async (req: any) => {
+const getNotificationsFromDB = async (id: string) => {
   const notifications = await prisma.notifications.findMany({
     where: {
-      receiverId: req.user.id,
+      receiverId: id,
     },
     orderBy: { createdAt: "desc" },
   });

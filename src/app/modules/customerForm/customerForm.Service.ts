@@ -15,4 +15,14 @@ const createCustomerFormIntoDB = async (body: any, file: any, id: string) => {
 }
 
 
-export const customerFormService = { createCustomerFormIntoDB }
+const getMyServiceFromDB = async (id: string) => {
+    const result = await prisma.customerForm.findMany({
+        where: {
+            bookingId: id
+        }
+    })
+    return result
+}
+
+
+export const customerFormService = { createCustomerFormIntoDB, getMyServiceFromDB }

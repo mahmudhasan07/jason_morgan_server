@@ -10,6 +10,8 @@ import sentEmailUtility from "../../utils/sentEmailUtility";
 import jwt from "jsonwebtoken";
 import sendOtpEmail from "./auth.utils";
 import { jwtHelpers } from "../../helpers/jwtHelpers";
+import { UserRoleEnum } from "@prisma/client";
+import { stripe } from "../../utils/stripe";
 
 const loginUserFromDB = async (payload: {
   email: string;
@@ -70,6 +72,7 @@ const loginUserFromDB = async (payload: {
     name: userData.name,
     email: userData.email,
     role: userData.role,
+    customerId: userData.customerId,
     image: userData?.image,
     status: userData.status,
     accessToken: accessToken,
@@ -228,7 +231,7 @@ const verifyOtp = async (payload: { email: string; otp: number }) => {
 
 
 
-const resetPassword  = async (payload: any) => {
+const resetPassword = async (payload: any) => {
   console.log(parseInt(config.bcrypt_salt_rounds as any));
 
   const decodedToken: any = jwt.verify(
@@ -326,7 +329,92 @@ const changePassword = async (userId: string, oldPassword: string, newPassword: 
 };
 
 
+const socialLogin = async (payload: { email: string, name: string, role: UserRoleEnum, image?: string }) => {
 
+  const userData = await prisma.user.findUnique({
+    where: {
+      email: payload.email.trim(),
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true,
+      role: true,
+      customerId: true,
+      status: true,
+      accountId: true,
+      createdAt: true,
+      updatedAt: true,
+    }
+  })
+  if (userData) {
+    const accessToken = jwtHelpers.generateToken({ id: userData.id, email: userData.email, role: userData.role }, { expiresIn: "24 hr" })
+    return {
+      id: userData.id,
+      name: userData.name,
+      email: userData.email,
+      role: userData.role,
+      customerId: userData.customerId,
+      image: userData?.image,
+      status: userData.status,
+      accessToken: accessToken,
+    };
+  } else {
+    const result = await prisma.user.create({
+      data: {
+        ...payload,
+        status: "ACTIVATE",
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        role: true,
+        customerId: true,
+        status: true,
+        accountId: true,
+        createdAt: true,
+        updatedAt: true,
+      }
+    })
+    const stripeCustomer = await stripe.customers.create({
+      email: payload.email.trim(),
+      name: payload.name || undefined
+    });
+
+
+
+    if (!stripeCustomer.id) {
+      throw new ApiError(
+        httpStatus.EXPECTATION_FAILED,
+        "Failed to create a Stripe customer"
+      );
+    }
+
+    await prisma.user.update({
+      where: { id: result.id },
+      data: { customerId: stripeCustomer.id },
+    });
+
+
+
+    const accessToken = jwtHelpers.generateToken({ id: result.id, email: result.email, role: result.role }, { expiresIn: "24 hr" })
+    return {
+      id: result.id,
+      name: result.name,
+      email: result.email,
+      role: result.role,
+      customerId: result.customerId,
+      image: result?.image,
+      status: result.status,
+      accessToken: accessToken,
+    };
+
+  };
+
+}
 
 
 export const AuthServices = {
@@ -335,5 +423,6 @@ export const AuthServices = {
   verifyOtp,
   changePassword,
   resendOtp,
-  resetPassword
+  resetPassword,
+  socialLogin
 };

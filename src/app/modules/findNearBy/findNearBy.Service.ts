@@ -9,14 +9,11 @@ const findNearByServiceInDB = async (myLat: number, myLon: number) => {
             id: true,
             businessName: true,
             businessAddress: true,
+            image: true,
             latitude: true,
             longitude: true,
-            userDetails: {
-                select: {
-                    Service: true
-                }
-
-            }
+            Review: true
+            // Service : true
         }
     })
 
@@ -29,14 +26,16 @@ const findNearByServiceInDB = async (myLat: number, myLon: number) => {
             );
 
             return distance <= 5000; // Distance within 5 km (5000 meters)
+        }).map(salon => {
+            const averageReview = salon.Review && salon.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0) / parseInt(salon.Review.length.toString()) || 1
+            const { Review, ...withoutReview } = salon
+            return {
+                ...withoutReview,
+                averageReview: averageReview,
+            }
         });
 
-
-
-
     return nearbySalonsCount
-
-
 }
 
 

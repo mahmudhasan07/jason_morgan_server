@@ -50,7 +50,7 @@ const resendOtp = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const resetPassword  = catchAsync(async (req: Request, res: Response) => {
+const resetPassword = catchAsync(async (req: Request, res: Response) => {
   const payload = req.body;
   const result = await AuthServices.resetPassword(payload);
 
@@ -61,20 +61,30 @@ const resetPassword  = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const changePassword= catchAsync(async (req, res) => {
+const changePassword = catchAsync(async (req, res) => {
   const userId = req.user.id
   console.log('reset password controller hit... userId: ', userId);
-  
-    const {oldPassword ,newPassword} = req.body
-    
-    const result = await AuthServices.changePassword(userId, oldPassword, newPassword );  
-    sendResponse(res, {
-      statusCode: httpStatus.OK,
-      message: 'password reset successfully',
-      data: result,
-    });
-  });
 
+  const { oldPassword, newPassword } = req.body
+
+  const result = await AuthServices.changePassword(userId, oldPassword, newPassword);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: 'password reset successfully',
+    data: result,
+  });
+});
+
+
+const socialLoginController = catchAsync(async (req: Request, res: Response) => {
+  const body = req.body;
+  const result = await AuthServices.socialLogin(body);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: "User logged in successfully",
+    data: result,
+  });
+})
 
 
 
@@ -84,5 +94,6 @@ export const AuthControllers = {
   verifyOtp,
   changePassword,
   resendOtp,
-  resetPassword
- };
+  resetPassword,
+  socialLoginController
+};

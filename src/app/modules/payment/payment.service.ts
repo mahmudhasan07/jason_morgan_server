@@ -5,6 +5,8 @@ import prisma from "../../utils/prisma";
 import ApiError from "../../errors/ApiError";
 import { User } from "@prisma/client";
 import sendEmail from "../../utils/senEmail";
+import { StatusCodes } from "http-status-codes";
+import { notificationServices } from "../notifications/notification.service";
 
 
 const apiVersion = "2024-12-18.acacia";
@@ -54,73 +56,72 @@ const saveCardWithCustomerInfoIntoStripe = async (
   }
 };
 
-const authorizedPaymentWithSaveCardFromStripe = async (payload: {
-  customerId: string;
-  amount: number;
-  paymentMethodId: string;
-  bookingId: string;
-}) => {
-  try {
-    const { customerId, paymentMethodId, amount, bookingId } = payload;
+// const authorizedPaymentWithSaveCardFromStripe = async (payload: {
+//   customerId: string;
+//   amount: number;
+//   paymentMethodId: string;
+//   bookingId: string;
+// }) => {
+//   try {
+//     const { customerId, paymentMethodId, amount, bookingId } = payload;
 
-    const attach = await stripe.paymentMethods.attach(paymentMethodId, {
-      customer: customerId,
-    });
+//     const attach = await stripe.paymentMethods.attach(paymentMethodId, {
+//       customer: customerId,
+//     });
 
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: amount * 100, // Total amount in cents
-      currency: "usd",
-      customer: customerId,
-      payment_method: paymentMethodId,
-      off_session: true,
-      confirm: true,
-    });
+//     const paymentIntent = await stripe.paymentIntents.create({
+//       amount: amount * 100, // Total amount in cents
+//       currency: "usd",
+//       customer: customerId,
+//       payment_method: paymentMethodId,
+//       off_session: true,
+//       confirm: true,
+//     });
 
-    if (paymentIntent.status === "succeeded") {
-      // Step 2: Save payment and update booking in the database
+//     if (paymentIntent.status === "succeeded") {
+//       // Step 2: Save payment and update booking in the database
 
-      const payment = await prisma.payment.create({
-        data: {
-          paymentIntentId: paymentIntent.id,
-          customerId,
-          paymentMethodId,
-          amount,
-          bookingId,
-          paymentDate: new Date(),
-        },
-        select: { id: true },
-      });
+//       const payment = await prisma.payment.create({
+//         data: {
+//           paymentIntentId: paymentIntent.id,
+//           customerId,
+//           // paymentMethod,
+//           amount,
+//           bookingId,
+//           paymentDate: new Date(),
+//         },
+//         select: { id: true },
+//       });
 
-      await prisma.booking.update({
-        where: { id: bookingId },
-        data: {
-          paymentIntentId: paymentIntent.id,
-          isPaid: true,
-        },
-      });
+//       await prisma.booking.update({
+//         where: { id: bookingId },
+//         data: {
+//           isPaid: true,
+//         },
+//       });
 
-      return {
-        success: true,
-        message: "Payment processed successfully",
-        data: {
-          paymentId: payment.id,
-          paymentIntentId: paymentIntent.id,
-        },
-      };
-    } else {
-      return {
-        success: false,
-        message: "PaymentIntent not succeeded",
-        status: paymentIntent.status,
-      };
-    }
-  } catch (error: any) {
-    // Log the error for debugging
-    console.error("Stripe Payment Error:", error.message, error.stack);
+//       return {
+//         success: true,
+//         message: "Payment processed successfully",
+//         data: {
+//           paymentId: payment.id,
+//           paymentIntentId: paymentIntent.id,
+//         },
+//       };
+//     } else {
+//       return {
+//         success: false,
+//         message: "PaymentIntent not succeeded",
+//         status: paymentIntent.status,
+//       };
+//     }
+//   } catch (error: any) {
+//     // Log the error for debugging
+//     console.error("Stripe Payment Error:", error.message, error.stack);
 
-    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
-  }
-};
+//     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
+//   }
+// };
 
 // const transferFundsWithStripe = async (userId: string, bookingId: string) => {
 //   const existingUser = await prisma.user.findUnique({
@@ -132,43 +133,43 @@ const authorizedPaymentWithSaveCardFromStripe = async (payload: {
 //     },
 //   });
 
-//   // const existingBooking = await prisma.booking.findUnique({
-//   //   where: {
-//   //     id: bookingId,
-//   //   },
-//   //   select: {
-//   //     serviceId: true,
-//   //     service: {
-//   //       select: {
-//   //         userId: true,
-//   //       },
-//   //     },
-//   //     price: true,
-//   //     paymentIntentId: true,
-//   //     status: true,
-//   //   },
-//   // });
+//   const existingBooking = await prisma.booking.findUnique({
+//     where: {
+//       id: bookingId,
+//     },
+//     select: {
+//       serviceId: true,
+//       service: {
+//         select: {
+//           userId: true,
+//         },
+//       },
+//       price: true,
+//       paymentIntentId: true,
+//       status: true,
+//     },
+//   });
 
-//   // const user = await prisma.user.findUniqueOrThrow({
-//   //   where: {
-//   //     id: existingBooking?.service?.userId ?? "",
-//   //   },
-//   //   select: {
-//   //     email: true,
-//   //   },
-//   // });
+//   const user = await prisma.user.findUniqueOrThrow({
+//     where: {
+//       id: existingBooking?.service?.userId ?? "",
+//     },
+//     select: {
+//       email: true,
+//     },
+//   });
 
-//   //  const payment = await prisma.payment.create({
-//   //    data: {
-//   //      paymentIntentId: paymentIntent.id,
-//   //      customerId,
-//   //      paymentMethodId,
-//   //      amount,
-//   //      bookingId,
-//   //      paymentDate: new Date(),
-//   //    },
-//   //    select: { id: true },
-//   //  });
+//    const payment = await prisma.payment.create({
+//      data: {
+//        paymentIntentId: paymentIntent.id,
+//        customerId,
+//        paymentMethodId,
+//        amount,
+//        bookingId,
+//        paymentDate: new Date(),
+//      },
+//      select: { id: true },
+//    });
 
 //   await prisma.booking.update({
 //     where: {
@@ -429,9 +430,83 @@ const myPayment = async (userId: string) => {
   return payment;
 };
 
+
+const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId: string, bookingId: string, providerId: string, paymentMethod?: string }, id: string) => {
+
+  const findUser = await prisma.user.findUnique({ where: { id: id } });
+  if (!findUser) {
+    throw new ApiError(StatusCodes.NOT_FOUND, "User not found!");
+  }
+  else {
+    const attach = await stripe.paymentMethods.attach(payload.paymentMethodId, {
+      customer: findUser?.customerId ?? "",
+    });
+
+    if (findUser?.customerId) {
+      await stripe.customers.update(findUser.customerId, {
+        invoice_settings: { default_payment_method: payload.paymentMethodId },
+      });
+    } else {
+      throw new ApiError(StatusCodes.NOT_FOUND, "Customer ID not found!");
+    }
+  }
+
+  const finderUser = await prisma.user.findUnique({ where: { id: payload.providerId } });
+  const findPayUser = await prisma.user.findUnique({ where: { id: id, role: "CUSTOMER" } });
+
+
+  if (finderUser?.accountId === null) {
+    throw new ApiError(StatusCodes.NOT_FOUND, "User not found!");
+  }
+
+  const payment = await stripe.paymentIntents.create({
+    amount: (payload.amount * 100),
+    currency: payload?.paymentMethod || "usd",
+    payment_method: payload.paymentMethodId,
+    confirm: true,
+    customer: findPayUser?.customerId as string, // ✅ Add this line
+    payment_method_types: ['card'], // 🔥 Important: to avoid auto-redirects or default behavior
+    application_fee_amount: Math.round(payload.amount * 0.06 * 100), // $7 in cents
+    transfer_data: {
+      destination: finderUser?.accountId as string,
+    },
+  });
+
+
+  if (payment.status !== "succeeded") {
+    throw new ApiError(StatusCodes.BAD_REQUEST, "Payment failed!");
+  }
+
+  await prisma.payment.create({
+    data: {
+      userId: id,
+      amount: payload.amount,
+      paymentMethod: payload.paymentMethod ?? "card",
+      bookingId: payload.bookingId,
+      isTransfer: true,
+    },
+  });
+
+  await prisma.booking.update({
+    where: {
+      id: payload.bookingId,
+    },
+    data: {
+      isPaid: true,
+      status: "COMPLETED"
+    },
+  });
+
+  await notificationServices.sendSingleNotification(id, payload.providerId, { title: "Payment Successful", body: "You have got payment successful" });
+
+
+  return payment;
+}
+
+
 export const StripeServices = {
   saveCardWithCustomerInfoIntoStripe,
-  authorizedPaymentWithSaveCardFromStripe,
+  // authorizedPaymentWithSaveCardFromStripe,
   capturePaymentRequestToStripe,
   saveNewCardWithExistingCustomerIntoStripe,
   getCustomerSavedCardsFromStripe,
@@ -444,4 +519,5 @@ export const StripeServices = {
   transactions,
   generateNewAccountLink,
   myPayment,
+  splitPaymentFromStripe
 };

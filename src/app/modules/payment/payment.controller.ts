@@ -30,16 +30,16 @@ const saveCardWithCustomerInfo = catchAsync(
 
 // Authorize the customer with the amount and send payment request
 const authorizedPaymentWithSaveCard = catchAsync(async (req: any, res: any) => {
-  const result = await StripeServices.authorizedPaymentWithSaveCardFromStripe(
-    req.body
-  );
+  // const result = await StripeServices.authorizedPaymentWithSaveCardFromStripe(
+  //   req.body
+  // );
 
-  sendResponse(res, {
-    statusCode: 200,
-    success: true,
-    message: "Authorized customer and payment request successfully",
-    data: result,
-  });
+  // sendResponse(res, {
+  //   statusCode: 200,
+  //   success: true,
+  //   message: "Authorized customer and payment request successfully",
+  //   data: result,
+  // });
 });
 
 // Capture the payment request and deduct the amount
@@ -69,21 +69,21 @@ const saveNewCardWithExistingCustomer = catchAsync(
   }
 );
 
-const transferFundsWithStripe = catchAsync(async (req: any, res: any) => {
-  const userId = req.user.id;
-  const bookingId = req.params?.bookingId;
-  const result = await StripeServices.transferFundsWithStripe(
-    userId,
-    bookingId
-  );
+// const transferFundsWithStripe = catchAsync(async (req: any, res: any) => {
+//   const userId = req.user.id;
+//   const bookingId = req.params?.bookingId;
+//   const result = await StripeServices.transferFundsWithStripe(
+//     userId,
+//     bookingId
+//   );
 
-  sendResponse(res, {
-    statusCode: 200,
-    success: true,
-    message: "Transfer funds successfully",
-    data: result,
-  });
-});
+//   sendResponse(res, {
+//     statusCode: 200,
+//     success: true,
+//     message: "Transfer funds successfully",
+//     data: result,
+//   });
+// });
 
 // Get all save cards for customer
 const getCustomerSavedCards = catchAsync(async (req: any, res: any) => {
@@ -253,6 +253,21 @@ const myPayment = catchAsync(async (req: any, res: any) => {
   });
 });
 
+const splitPaymentController = catchAsync(async (req: Request, res: Response) => {
+
+  const { id } = req.user
+
+
+  const result = await StripeServices.splitPaymentFromStripe(req.body, id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Split payment successfully",
+    data: result,
+  });
+})
+
 export const PaymentController = {
   saveCardWithCustomerInfo,
   authorizedPaymentWithSaveCard,
@@ -261,9 +276,10 @@ export const PaymentController = {
   getCustomerSavedCards,
   deleteCardFromCustomer,
   refundPaymentToCustomer,
-  transferFundsWithStripe,
+  // transferFundsWithStripe,
   getCustomerDetails,
   transactions,
   getAllCustomers,
   myPayment,
+  splitPaymentController
 };
