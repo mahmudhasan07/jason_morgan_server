@@ -56,72 +56,72 @@ const saveCardWithCustomerInfoIntoStripe = async (
   }
 };
 
-const authorizedPaymentWithSaveCardFromStripe = async (payload: {
-  customerId: string;
-  amount: number;
-  paymentMethodId: string;
-  bookingId: string;
-}) => {
-  try {
-    const { customerId, paymentMethodId, amount, bookingId } = payload;
+// const authorizedPaymentWithSaveCardFromStripe = async (payload: {
+//   customerId: string;
+//   amount: number;
+//   paymentMethodId: string;
+//   bookingId: string;
+// }) => {
+//   try {
+//     const { customerId, paymentMethodId, amount, bookingId } = payload;
 
-    const attach = await stripe.paymentMethods.attach(paymentMethodId, {
-      customer: customerId,
-    });
+//     const attach = await stripe.paymentMethods.attach(paymentMethodId, {
+//       customer: customerId,
+//     });
 
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: amount * 100, // Total amount in cents
-      currency: "usd",
-      customer: customerId,
-      payment_method: paymentMethodId,
-      off_session: true,
-      confirm: true,
-    });
+//     const paymentIntent = await stripe.paymentIntents.create({
+//       amount: amount * 100, // Total amount in cents
+//       currency: "usd",
+//       customer: customerId,
+//       payment_method: paymentMethodId,
+//       off_session: true,
+//       confirm: true,
+//     });
 
-    if (paymentIntent.status === "succeeded") {
-      // Step 2: Save payment and update booking in the database
+//     if (paymentIntent.status === "succeeded") {
+//       // Step 2: Save payment and update booking in the database
 
-      const payment = await prisma.payment.create({
-        data: {
-          paymentIntentId: paymentIntent.id,
-          customerId,
-          // paymentMethod,
-          amount,
-          bookingId,
-          paymentDate: new Date(),
-        },
-        select: { id: true },
-      });
+//       const payment = await prisma.payment.create({
+//         data: {
+//           paymentIntentId: paymentIntent.id,
+//           customerId,
+//           // paymentMethod,
+//           amount,
+//           bookingId,
+//           paymentDate: new Date(),
+//         },
+//         select: { id: true },
+//       });
 
-      await prisma.booking.update({
-        where: { id: bookingId },
-        data: {
-          isPaid: true,
-        },
-      });
+//       await prisma.booking.update({
+//         where: { id: bookingId },
+//         data: {
+//           isPaid: true,
+//         },
+//       });
 
-      return {
-        success: true,
-        message: "Payment processed successfully",
-        data: {
-          paymentId: payment.id,
-          paymentIntentId: paymentIntent.id,
-        },
-      };
-    } else {
-      return {
-        success: false,
-        message: "PaymentIntent not succeeded",
-        status: paymentIntent.status,
-      };
-    }
-  } catch (error: any) {
-    // Log the error for debugging
-    console.error("Stripe Payment Error:", error.message, error.stack);
+//       return {
+//         success: true,
+//         message: "Payment processed successfully",
+//         data: {
+//           paymentId: payment.id,
+//           paymentIntentId: paymentIntent.id,
+//         },
+//       };
+//     } else {
+//       return {
+//         success: false,
+//         message: "PaymentIntent not succeeded",
+//         status: paymentIntent.status,
+//       };
+//     }
+//   } catch (error: any) {
+//     // Log the error for debugging
+//     console.error("Stripe Payment Error:", error.message, error.stack);
 
-    throw new ApiError(httpStatus.BAD_REQUEST, error.message);
-  }
-};
+//     throw new ApiError(httpStatus.BAD_REQUEST, error.message);
+//   }
+// };
 
 // const transferFundsWithStripe = async (userId: string, bookingId: string) => {
 //   const existingUser = await prisma.user.findUnique({
@@ -506,7 +506,7 @@ const splitPaymentFromStripe = async (payload: { amount: number, paymentMethodId
 
 export const StripeServices = {
   saveCardWithCustomerInfoIntoStripe,
-  authorizedPaymentWithSaveCardFromStripe,
+  // authorizedPaymentWithSaveCardFromStripe,
   capturePaymentRequestToStripe,
   saveNewCardWithExistingCustomerIntoStripe,
   getCustomerSavedCardsFromStripe,

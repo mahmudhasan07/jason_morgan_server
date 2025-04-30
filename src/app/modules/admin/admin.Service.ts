@@ -3,9 +3,12 @@ import { PrismaClient, UserRoleEnum } from "@prisma/client"
 const prisma = new PrismaClient()
 const userAllFormDB = async (email: any, role: any) => {
 
-    return await prisma.user.findMany({
+    console.log(email, role, "email and role");
+
+
+    const result = await prisma.user.findMany({
         where: email || role ? {
-            OR: [
+            AND: [
                 email && { email: { contains: email, mode: "insensitive" } },
                 role && { role: { in: Array.isArray(role) ? role : [role] } }
             ].filter(Boolean) // Removes undefined values
@@ -13,6 +16,10 @@ const userAllFormDB = async (email: any, role: any) => {
             role: { not: UserRoleEnum.SUPERADMIN }
         }
     });
+
+    console.log(result);
+    return result
+
 };
 
 
@@ -22,14 +29,40 @@ const usersDetailsFormDB = async (id: string) => {
             id
         },
         include: {
-            BusinessProfile: true,
-            Booking : {
-                select :{
-                    Service : {
-                        select : {
-                            name : true,
-                            image : true
-                            
+            BusinessProfile: {
+                include: {
+                    Service: true
+                }
+            }
+
+        }
+    })
+    return result
+}
+
+const paymentDetailsFormDB = async () => {
+    console.log("hello from payment details form db");
+
+
+    const result = await prisma.payment.findMany({
+        include: {
+            User: {
+                select: {
+                    id: true,
+                    name: true,
+                    image: true,
+                    email: true
+                }
+            },
+            bookingDetails: {
+                select: {
+                    id: true,
+                    bookingDate: true,
+                    bookingTime: true,
+                    isPaid: true,
+                    Service: {
+                        select: {
+                            name: true
                         }
                     }
                 }
@@ -37,11 +70,36 @@ const usersDetailsFormDB = async (id: string) => {
         }
     })
     return result
+
+}
+
+
+const dashboardInfoFormDB = async () => {
+    const userLength = await prisma.user.findMany({
+        where: {
+            role:  UserRoleEnum.CUSTOMER 
+        }
+    })
+    const ownerLength = await prisma.user.findMany({
+        where: {
+            role:  UserRoleEnum.OWNER 
+        }
+    })
+
+    const totalIncome = await prisma.payment.aggregate({
+
+        _sum: {
+            amount: true
+        }
+    })
+
+
+    return { userLength: userLength.length, ownerLength: ownerLength.length, totalIncome: totalIncome._sum.amount }
+
 }
 
 
 
 
 
-
-export const adminService = { userAllFormDB, usersDetailsFormDB }
+export const adminService = { userAllFormDB, usersDetailsFormDB, paymentDetailsFormDB, dashboardInfoFormDB }
