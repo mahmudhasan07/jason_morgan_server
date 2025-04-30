@@ -8,7 +8,7 @@ import path from "path";
 const app: Application = express();
 app.use(
   cors({
-    origin: ["http://localhost:3000", "https://dashboard.fidden.io"],
+    origin: ["http://localhost:3000", "https://dashboard.fidden.io", "https://fidden.io"],
     credentials : true
   })
 );
