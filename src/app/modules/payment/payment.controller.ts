@@ -30,16 +30,16 @@ const saveCardWithCustomerInfo = catchAsync(
 
 // Authorize the customer with the amount and send payment request
 const authorizedPaymentWithSaveCard = catchAsync(async (req: any, res: any) => {
-  const result = await StripeServices.authorizedPaymentWithSaveCardFromStripe(
-    req.body
-  );
+  // const result = await StripeServices.authorizedPaymentWithSaveCardFromStripe(
+  //   req.body
+  // );
 
-  sendResponse(res, {
-    statusCode: 200,
-    success: true,
-    message: "Authorized customer and payment request successfully",
-    data: result,
-  });
+  // sendResponse(res, {
+  //   statusCode: 200,
+  //   success: true,
+  //   message: "Authorized customer and payment request successfully",
+  //   data: result,
+  // });
 });
 
 // Capture the payment request and deduct the amount

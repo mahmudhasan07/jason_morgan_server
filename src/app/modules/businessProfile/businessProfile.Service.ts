@@ -29,7 +29,6 @@ const getMyBusinessProfileFromDB = async (id: string) => {
 
 const getBusinessProfile = async (rate: string) => {
     const result = await prisma.businessProfile.findMany({
-
         include: {
             Review: {
                 orderBy: {
@@ -46,7 +45,10 @@ const getBusinessProfile = async (rate: string) => {
         const { Review, ...withoutReview } = businessProfile
         return { ...withoutReview, averageReview }
 
-    }).filter((businessProfile) => businessProfile.averageReview >= parseFloat(rate))
+    })
+    if (rate ) {
+       return allBusinessProfile.filter((businessProfile) =>  businessProfile.averageReview >= parseFloat(rate))
+    }
 
     return allBusinessProfile;
 }

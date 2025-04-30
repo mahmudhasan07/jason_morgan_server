@@ -33,5 +33,6 @@ router.post(
 router.post('/resend-otp', AuthControllers.resendOtp);
 
 router.post('/change-password', auth("ADMIN", "CUSTOMER", "OWNER"), AuthControllers.changePassword);
+router.post("/social", AuthControllers.socialLoginController);
 
 export const AuthRouters = router;

@@ -5,11 +5,17 @@ import { adminController } from "./admin.Controller";
 
 const route = Router()
 
-route.get("/", 
+route.get("/",
     // auth(UserRoleEnum.SUPERADMIN), 
-    adminController.allUsersController )
-route.get("/:id", 
+    adminController.allUsersController)
+route.get("/:id",
     // auth(UserRoleEnum.SUPERADMIN), 
-    adminController.userDetailsController )
+    adminController.userDetailsController)
+
+route.get("/payment/all",
+    // auth(UserRoleEnum.SUPERADMIN),   
+    adminController.paymentDetailsController)
+
+route.get("/dashboard/all", auth(UserRoleEnum.SUPERADMIN), adminController.dashboardController)
 
 export const adminRoutes = route

@@ -106,7 +106,7 @@ const registerUserIntoDB = async (payload: any) => {
     // Create a Stripe customer
     const stripeCustomer = await stripe.customers.create({
       email: payload.email.trim(),
-      name: payload.fullName || undefined,
+      name: payload.name || undefined,
       phone: payload.phone || undefined,
     });
 

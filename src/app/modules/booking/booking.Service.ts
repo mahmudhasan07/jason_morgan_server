@@ -39,6 +39,7 @@ const getAllBookingForUser = async (id: string, status: string) => {
                     name: true,
                     id: true,
                     price: true,
+                    discountPrice: true,
                     image: true
                 }
             },
@@ -67,7 +68,7 @@ const getAllBookingForUser = async (id: string, status: string) => {
             status: booking.status,
             serviceId: booking.Service.id,
             serviceName: booking.Service.name,
-            servicePrice: booking.Service.price,
+            servicePrice: booking.Service.discountPrice ? booking.Service.discountPrice : booking.Service.price,
             serviceImage: booking.Service.image,
             providerId : booking.businessDetails.userId,
             businessName: booking.businessDetails.businessName,
@@ -76,9 +77,10 @@ const getAllBookingForUser = async (id: string, status: string) => {
             review: averageRating
         }
     })
-
     return myBooking
 }
+
+
 const getAllBookingForOwners = async (id: string) => {
 
     const result = await prisma.booking.findMany({

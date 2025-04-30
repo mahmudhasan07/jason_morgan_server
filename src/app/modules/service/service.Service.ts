@@ -128,7 +128,17 @@ const getSingleServiceFromDB = async (id: string) => {
         where: {
             id
         },
-
+        include: {
+            businessDetails: {
+                select: {
+                    businessName: true,
+                    businessAddress: true,
+                    image: true,
+                    Review: true,
+                    userId: true
+                }
+            },
+        }
     })
 
     // const totalReview = result?.Review.reduce((prev: any, curr: any) => prev + curr.rating, 0)
@@ -148,6 +158,7 @@ const getSearchServiceFromDB = async (service: string) => {
             name: true,
             image: true,
             price: true,
+            discountPrice: true,
             businessDetails: true
         }
     })
