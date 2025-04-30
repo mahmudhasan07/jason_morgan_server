@@ -13,6 +13,7 @@ import { couponRoutes } from "../modules/coupon/coupon.Routes";
 import { NotificationsRouters } from "../modules/notifications/notification.routes";
 import { PaymentRouters } from "../modules/payment/payment.routes";
 import { businessProfileFormRoutes } from "../modules/businessProfileForm/businessProfileForm.Routes";
+import { touchRoutes } from "../modules/touch/touch.Routes";
 
 const router = express.Router();
 
@@ -70,9 +71,14 @@ const moduleRoutes = [
     route: PaymentRouters,
   },
   {
+    path: "/touch",
+    route: touchRoutes,
+  },
+  {
     path: "/business-profile-from",
     route: businessProfileFormRoutes,
   },
+  
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

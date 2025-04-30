@@ -199,6 +199,18 @@ model Coupon {
   updatedAt DateTime @updatedAt
 }
 
+model touch {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String
+  phone     String
+  message   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("touch")
+}
+
 enum UserRoleEnum {
   CUSTOMER
   OWNER
