@@ -6,7 +6,7 @@ const touchServiceIntoDB = async (data: any) => {
             name: data.name,
             email: data.email,
             phone: data.phone,
-            message: data.message
+            role: data.message
         }
     })
     return result
