@@ -399,7 +399,6 @@ const socialLogin = async (payload: { email: string, name: string, role: UserRol
     });
 
 
-
     const accessToken = jwtHelpers.generateToken({ id: result.id, email: result.email, role: result.role }, { expiresIn: "24 hr" })
     return {
       id: result.id,
