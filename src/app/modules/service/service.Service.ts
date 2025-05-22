@@ -147,6 +147,7 @@ const getSingleServiceFromDB = async (id: string) => {
 }
 
 const getSearchServiceFromDB = async (service: string) => {
+
     const result = await prisma.service.findMany({
         where: {
             name: {
