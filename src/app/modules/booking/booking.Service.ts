@@ -135,7 +135,23 @@ const getSingleBookingFromDB = async (id: string) => {
         where: {
             id
         },
-        
+        select : {
+            id : true,
+            bookingDate : true,
+            bookingTime : true,
+            isPaid : true,
+            status : true,
+            Service : {
+                select : {
+                    name : true,
+                    description : true,
+                    image : true,
+                    price : true,
+                    discountPrice : true
+                }
+            }
+        }
+
     })
     return result
 }
@@ -150,13 +166,14 @@ const cancelBooking = async (id: string) => {
             status : "CANCELLED"
         }
     })
-
-}
+return result
+} 
 
 
 export const bookingService = {
     createBookingIntoDB,
     getAllBookingForUser,
     getAllBookingForOwners,
-    cancelBooking
+    cancelBooking,
+    getSingleBookingFromDB
 }

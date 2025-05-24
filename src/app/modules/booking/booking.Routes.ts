@@ -27,4 +27,6 @@ route.get(
 
 route.put("/cancel/:id", auth(), bookingController.cancelBookingController);
 
+route.get("/single/:id", auth(), bookingController.getSingleBookingController)
+
 export const bookingRoutes = route;
