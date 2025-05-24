@@ -129,11 +129,25 @@ const getAllBookingForOwners = async (id: string) => {
     return ownerBooking
 }
 
-const deleteBooking = async (id: string) => {
 
-    const result = await prisma.booking.delete({
+const getSingleBookingFromDB = async (id: string) => {
+    const result = await prisma.booking.findUnique({
         where: {
             id
+        },
+        
+    })
+    return result
+}
+
+const cancelBooking = async (id: string) => {
+
+    const result = await prisma.booking.update({
+        where: {
+            id
+        },
+        data : {
+            status : "CANCELLED"
         }
     })
 
@@ -143,5 +157,6 @@ const deleteBooking = async (id: string) => {
 export const bookingService = {
     createBookingIntoDB,
     getAllBookingForUser,
-    getAllBookingForOwners
+    getAllBookingForOwners,
+    cancelBooking
 }

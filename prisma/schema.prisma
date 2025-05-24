@@ -227,6 +227,7 @@ enum UserStatus {
 enum BookingStatus {
   PENDING
   COMPLETED
+  CANCELLED
 }
 
 enum MedicalHistory {
