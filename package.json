@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "node ./dist/server.js",
+    "start": "node init && node ./dist/server.js",
     "test": "npm run -- dev ",
-    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "dev": "node init && ts-node-dev --respawn --transpile-only src/server.ts",
     "watch-prisma": "chokidar 'prisma/schema.prisma' -c 'npx prisma db push",
-    "build": "tsc",
+    "build": "node init && tsc",
     "postinstall": "prisma generate"
   },
   "keywords": [],
@@ -52,6 +52,7 @@
     "multer": "^1.4.5-lts.1",
     "multer-s3": "^3.0.1",
     "node-cron": "^3.0.3",
+    "node-fetch": "^3.3.2",
     "nodemailer": "^6.9.15",
     "nodemailer-smtp-transport": "^2.7.4",
     "stripe": "^17.5.0",

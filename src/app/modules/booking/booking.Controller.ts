@@ -43,5 +43,11 @@ const getSingleBookingController = catchAsync(async (req: Request, res: Response
     sendResponse(res, { statusCode: StatusCodes.OK, success: true, message: "Single Booking", data: result })
 })
 
+const getAllBookingForUsersController = catchAsync(async (req: Request, res: Response) => {
+    const { id } = req.user
+    const result = await bookingService.getAllBookingForUserStatus(id)
+    sendResponse(res, { statusCode: StatusCodes.OK, success: true, message: "All Booking", data: result })
+})
 
-export const bookingController = { createBookingController, getBookingForUsersController, getBookingForOwnersController, cancelBookingController,getSingleBookingController }
+
+export const bookingController = { createBookingController, getBookingForUsersController, getBookingForOwnersController, cancelBookingController,getSingleBookingController, getAllBookingForUsersController }

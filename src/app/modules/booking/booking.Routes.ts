@@ -25,6 +25,8 @@ route.get(
   bookingController.getBookingForOwnersController
 );
 
+route.get("/users/all", auth(), bookingController.getAllBookingForUsersController);
+
 route.put("/cancel/:id", auth(), bookingController.cancelBookingController);
 
 route.get("/single/:id", auth(), bookingController.getSingleBookingController)
